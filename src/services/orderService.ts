@@ -3,7 +3,6 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Order = Database["public"]["Tables"]["orders"]["Row"];
 type OrderInsert = Database["public"]["Tables"]["orders"]["Insert"];
-type OrderUpdate = Database["public"]["Tables"]["orders"]["Update"];
 type OrderStatus = Database["public"]["Enums"]["order_status"];
 
 export const orderService = {
@@ -23,54 +22,51 @@ export const orderService = {
   },
 
   async getUserOrders(userId: string): Promise<Order[]> {
-    const result = await supabase
+    // Casting to any to avoid "Type instantiation is excessively deep" error
+    const { data, error } = await (supabase
       .from("orders")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    const { data, error } = result as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false }) as any);
 
     if (error) {
       console.error("Error fetching user orders:", error);
       return [];
     }
 
-    return data || [];
+    return (data as Order[]) || [];
   },
 
   async getProviderOrders(providerId: string): Promise<Order[]> {
-    const result = await supabase
+    // Casting to any to avoid "Type instantiation is excessively deep" error
+    const { data, error } = await (supabase
       .from("orders")
       .select("*")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false });
-
-    const { data, error } = result as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false }) as any);
 
     if (error) {
       console.error("Error fetching provider orders:", error);
       return [];
     }
 
-    return data || [];
+    return (data as Order[]) || [];
   },
 
   async getCityOrders(cityId: string): Promise<Order[]> {
-    const result = await supabase
+    // Casting to any to avoid "Type instantiation is excessively deep" error
+    const { data, error } = await (supabase
       .from("orders")
       .select("*")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false });
-
-    const { data, error } = result as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false }) as any);
 
     if (error) {
       console.error("Error fetching city orders:", error);
       return [];
     }
 
-    return data || [];
+    return (data as Order[]) || [];
   },
 
   async updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
