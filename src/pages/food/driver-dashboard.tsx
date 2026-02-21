@@ -98,7 +98,7 @@ export default function DriverDashboard() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const { data: todayDeliveries } = await supabase
+      const { data: todayDeliveries } = await (supabase as any)
         .from("food_orders")
         .select("total, status")
         .eq("driver_id", driverId)
@@ -110,7 +110,7 @@ export default function DriverDashboard() {
       const todayDeliveriesCount = todayDeliveries?.length || 0;
 
       // Buscar entregas ativas
-      const { data: activeDeliveries } = await supabase
+      const { data: activeDeliveries } = await (supabase as any)
         .from("food_orders")
         .select("id")
         .eq("driver_id", driverId)
@@ -160,7 +160,7 @@ export default function DriverDashboard() {
     if (!userId) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("food_orders")
         .select(`
           *,
@@ -200,7 +200,7 @@ export default function DriverDashboard() {
   }
 
   function subscribeToOrders() {
-    const channel = supabase
+    const channel = (supabase as any)
       .channel("driver-orders")
       .on(
         "postgres_changes",

@@ -130,7 +130,7 @@ export default function RestaurantDashboard() {
       }
 
       // Buscar restaurante do usuário logado
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("restaurants")
         .select("id, name, logo_url")
         .eq("manager_id", session.user.id)
@@ -158,18 +158,18 @@ export default function RestaurantDashboard() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const { data: todayOrders } = await supabase
+      const { data: todayOrders } = await (supabase as any)
         .from("food_orders")
         .select("total, status")
         .eq("restaurant_id", restaurantId)
         .gte("created_at", today.toISOString());
 
-      const todaySales = todayOrders?.reduce((sum, o) => sum + o.total, 0) || 0;
+      const todaySales = todayOrders?.reduce((sum: number, o: any) => sum + o.total, 0) || 0;
       const todayOrdersCount = todayOrders?.length || 0;
-      const pendingOrders = todayOrders?.filter(o => o.status === "pending").length || 0;
+      const pendingOrders = todayOrders?.filter((o: any) => o.status === "pending").length || 0;
 
       // Buscar avaliação média
-      const { data: restaurant } = await supabase
+      const { data: restaurant } = await (supabase as any)
         .from("restaurants")
         .select("rating")
         .eq("id", restaurantId)
@@ -259,7 +259,7 @@ export default function RestaurantDashboard() {
   function subscribeToNewOrders() {
     if (!restaurant) return;
 
-    const channel = supabase
+    const channel = (supabase as any)
       .channel(`restaurant-orders-${restaurant.id}`)
       .on(
         "postgres_changes",
@@ -269,7 +269,7 @@ export default function RestaurantDashboard() {
           table: "food_orders",
           filter: `restaurant_id=eq.${restaurant.id}`,
         },
-        (payload) => {
+        (payload: any) => {
           toast({
             title: "🔔 Novo Pedido!",
             description: `Pedido #${payload.new.order_number} recebido`,
