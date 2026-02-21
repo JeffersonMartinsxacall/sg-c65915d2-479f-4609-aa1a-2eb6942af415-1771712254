@@ -25,9 +25,9 @@ export const orderService = {
   async getUserOrders(userId: string) {
     const { data, error } = await supabase
       .from("orders")
-      .select("*, cities(name), service_providers:provider_id(full_name, phone)")
+      .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false }) as any;
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching user orders:", error);
@@ -40,9 +40,9 @@ export const orderService = {
   async getProviderOrders(providerId: string) {
     const { data, error } = await supabase
       .from("orders")
-      .select("*, cities(name), users:user_id(full_name, phone)")
+      .select("*")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false }) as any;
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching provider orders:", error);
@@ -55,9 +55,9 @@ export const orderService = {
   async getCityOrders(cityId: string) {
     const { data, error } = await supabase
       .from("orders")
-      .select("*, users:user_id(full_name), service_providers:provider_id(full_name)")
+      .select("*")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false }) as any;
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching city orders:", error);
