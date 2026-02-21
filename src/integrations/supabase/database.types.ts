@@ -1360,72 +1360,233 @@ export type Database = {
       }
       properties: {
         Row: {
+          accepted_guarantees:
+            | Database["public"]["Enums"]["guarantee_type"][]
+            | null
+          accepts_pets: boolean | null
           address: string
+          agency_id: string | null
           amenities: string[] | null
           area_sqm: number | null
+          available_from: string | null
           bathrooms: number | null
           bedrooms: number | null
+          broker_id: string | null
+          built_area_sqm: number | null
           city_id: string
+          condominium_amenities: string[] | null
+          condominium_fee: number | null
+          condominium_name: string | null
           created_at: string | null
+          deed_number: string | null
           description: string | null
+          energy_bill_avg: number | null
+          entry_requirements: string | null
+          favorites_count: number | null
+          floor_number: number | null
+          floor_plan_url: string | null
+          furniture_description: string | null
+          garage_spaces: number | null
+          gas_bill_avg: number | null
+          highlights: string[] | null
           id: string
           image_urls: string[] | null
+          iptu_annual: number | null
+          iptu_monthly: number | null
           is_available: boolean | null
+          is_featured: boolean | null
+          is_for_daily_rent: boolean | null
           is_for_rent: boolean | null
           is_for_sale: boolean | null
+          is_furnished: boolean | null
+          is_immediately_available: boolean | null
+          is_in_condominium: boolean | null
           latitude: number | null
           longitude: number | null
+          max_daily_stay: number | null
+          min_daily_stay: number | null
+          minimum_credit_score: number | null
+          minimum_income_multiplier: number | null
+          nearby_points_of_interest: string[] | null
+          neighborhood: string | null
           owner_id: string
+          pet_deposit: number | null
+          pet_policy: string | null
           property_type: Database["public"]["Enums"]["property_type"]
+          registration_number: string | null
+          rent_price_daily: number | null
           rent_price_monthly: number | null
+          required_documents: string[] | null
+          restrictions: string[] | null
           sale_price: number | null
           title: string
+          total_area_sqm: number | null
+          total_floors: number | null
+          updated_at: string | null
+          video_url: string | null
+          views_count: number | null
+          virtual_tour_url: string | null
+          water_bill_avg: number | null
+          year_built: number | null
+          zip_code: string | null
         }
         Insert: {
+          accepted_guarantees?:
+            | Database["public"]["Enums"]["guarantee_type"][]
+            | null
+          accepts_pets?: boolean | null
           address: string
+          agency_id?: string | null
           amenities?: string[] | null
           area_sqm?: number | null
+          available_from?: string | null
           bathrooms?: number | null
           bedrooms?: number | null
+          broker_id?: string | null
+          built_area_sqm?: number | null
           city_id: string
+          condominium_amenities?: string[] | null
+          condominium_fee?: number | null
+          condominium_name?: string | null
           created_at?: string | null
+          deed_number?: string | null
           description?: string | null
+          energy_bill_avg?: number | null
+          entry_requirements?: string | null
+          favorites_count?: number | null
+          floor_number?: number | null
+          floor_plan_url?: string | null
+          furniture_description?: string | null
+          garage_spaces?: number | null
+          gas_bill_avg?: number | null
+          highlights?: string[] | null
           id?: string
           image_urls?: string[] | null
+          iptu_annual?: number | null
+          iptu_monthly?: number | null
           is_available?: boolean | null
+          is_featured?: boolean | null
+          is_for_daily_rent?: boolean | null
           is_for_rent?: boolean | null
           is_for_sale?: boolean | null
+          is_furnished?: boolean | null
+          is_immediately_available?: boolean | null
+          is_in_condominium?: boolean | null
           latitude?: number | null
           longitude?: number | null
+          max_daily_stay?: number | null
+          min_daily_stay?: number | null
+          minimum_credit_score?: number | null
+          minimum_income_multiplier?: number | null
+          nearby_points_of_interest?: string[] | null
+          neighborhood?: string | null
           owner_id: string
+          pet_deposit?: number | null
+          pet_policy?: string | null
           property_type: Database["public"]["Enums"]["property_type"]
+          registration_number?: string | null
+          rent_price_daily?: number | null
           rent_price_monthly?: number | null
+          required_documents?: string[] | null
+          restrictions?: string[] | null
           sale_price?: number | null
           title: string
+          total_area_sqm?: number | null
+          total_floors?: number | null
+          updated_at?: string | null
+          video_url?: string | null
+          views_count?: number | null
+          virtual_tour_url?: string | null
+          water_bill_avg?: number | null
+          year_built?: number | null
+          zip_code?: string | null
         }
         Update: {
+          accepted_guarantees?:
+            | Database["public"]["Enums"]["guarantee_type"][]
+            | null
+          accepts_pets?: boolean | null
           address?: string
+          agency_id?: string | null
           amenities?: string[] | null
           area_sqm?: number | null
+          available_from?: string | null
           bathrooms?: number | null
           bedrooms?: number | null
+          broker_id?: string | null
+          built_area_sqm?: number | null
           city_id?: string
+          condominium_amenities?: string[] | null
+          condominium_fee?: number | null
+          condominium_name?: string | null
           created_at?: string | null
+          deed_number?: string | null
           description?: string | null
+          energy_bill_avg?: number | null
+          entry_requirements?: string | null
+          favorites_count?: number | null
+          floor_number?: number | null
+          floor_plan_url?: string | null
+          furniture_description?: string | null
+          garage_spaces?: number | null
+          gas_bill_avg?: number | null
+          highlights?: string[] | null
           id?: string
           image_urls?: string[] | null
+          iptu_annual?: number | null
+          iptu_monthly?: number | null
           is_available?: boolean | null
+          is_featured?: boolean | null
+          is_for_daily_rent?: boolean | null
           is_for_rent?: boolean | null
           is_for_sale?: boolean | null
+          is_furnished?: boolean | null
+          is_immediately_available?: boolean | null
+          is_in_condominium?: boolean | null
           latitude?: number | null
           longitude?: number | null
+          max_daily_stay?: number | null
+          min_daily_stay?: number | null
+          minimum_credit_score?: number | null
+          minimum_income_multiplier?: number | null
+          nearby_points_of_interest?: string[] | null
+          neighborhood?: string | null
           owner_id?: string
+          pet_deposit?: number | null
+          pet_policy?: string | null
           property_type?: Database["public"]["Enums"]["property_type"]
+          registration_number?: string | null
+          rent_price_daily?: number | null
           rent_price_monthly?: number | null
+          required_documents?: string[] | null
+          restrictions?: string[] | null
           sale_price?: number | null
           title?: string
+          total_area_sqm?: number | null
+          total_floors?: number | null
+          updated_at?: string | null
+          video_url?: string | null
+          views_count?: number | null
+          virtual_tour_url?: string | null
+          water_bill_avg?: number | null
+          year_built?: number | null
+          zip_code?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "properties_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "real_estate_agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "real_estate_brokers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "properties_city_id_fkey"
             columns: ["city_id"]
@@ -1436,6 +1597,441 @@ export type Database = {
           {
             foreignKeyName: "properties_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          notes: string | null
+          property_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          property_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          property_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_favorites_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_proposals: {
+        Row: {
+          accepted_at: string | null
+          additional_documents: string[] | null
+          broker_id: string | null
+          counter_offer_amount: number | null
+          created_at: string | null
+          credit_report_url: string | null
+          down_payment: number | null
+          expires_at: string | null
+          financing_percentage: number | null
+          guarantee_type: Database["public"]["Enums"]["guarantee_type"] | null
+          guarantor_cpf: string | null
+          guarantor_income: number | null
+          guarantor_name: string | null
+          id: string
+          identity_document_url: string | null
+          message: string | null
+          offered_amount: number
+          original_amount: number
+          owner_response: string | null
+          payment_method: string | null
+          proof_of_income_url: string | null
+          property_id: string
+          proposal_type: string
+          proposer_id: string
+          rejected_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          additional_documents?: string[] | null
+          broker_id?: string | null
+          counter_offer_amount?: number | null
+          created_at?: string | null
+          credit_report_url?: string | null
+          down_payment?: number | null
+          expires_at?: string | null
+          financing_percentage?: number | null
+          guarantee_type?: Database["public"]["Enums"]["guarantee_type"] | null
+          guarantor_cpf?: string | null
+          guarantor_income?: number | null
+          guarantor_name?: string | null
+          id?: string
+          identity_document_url?: string | null
+          message?: string | null
+          offered_amount: number
+          original_amount: number
+          owner_response?: string | null
+          payment_method?: string | null
+          proof_of_income_url?: string | null
+          property_id: string
+          proposal_type: string
+          proposer_id: string
+          rejected_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          additional_documents?: string[] | null
+          broker_id?: string | null
+          counter_offer_amount?: number | null
+          created_at?: string | null
+          credit_report_url?: string | null
+          down_payment?: number | null
+          expires_at?: string | null
+          financing_percentage?: number | null
+          guarantee_type?: Database["public"]["Enums"]["guarantee_type"] | null
+          guarantor_cpf?: string | null
+          guarantor_income?: number | null
+          guarantor_name?: string | null
+          id?: string
+          identity_document_url?: string | null
+          message?: string | null
+          offered_amount?: number
+          original_amount?: number
+          owner_response?: string | null
+          payment_method?: string | null
+          proof_of_income_url?: string | null
+          property_id?: string
+          proposal_type?: string
+          proposer_id?: string
+          rejected_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_proposals_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "real_estate_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_proposals_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_proposals_proposer_id_fkey"
+            columns: ["proposer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_visits: {
+        Row: {
+          broker_id: string | null
+          confirmation_sent_at: string | null
+          created_at: string | null
+          duration_minutes: number | null
+          id: string
+          is_interested: boolean | null
+          property_id: string
+          reminder_sent_at: string | null
+          scheduled_date: string
+          scheduled_time: string
+          status: string | null
+          updated_at: string | null
+          visited_at: string | null
+          visitor_email: string | null
+          visitor_feedback: string | null
+          visitor_id: string
+          visitor_name: string
+          visitor_notes: string | null
+          visitor_phone: string
+          visitor_rating: number | null
+        }
+        Insert: {
+          broker_id?: string | null
+          confirmation_sent_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_interested?: boolean | null
+          property_id: string
+          reminder_sent_at?: string | null
+          scheduled_date: string
+          scheduled_time: string
+          status?: string | null
+          updated_at?: string | null
+          visited_at?: string | null
+          visitor_email?: string | null
+          visitor_feedback?: string | null
+          visitor_id: string
+          visitor_name: string
+          visitor_notes?: string | null
+          visitor_phone: string
+          visitor_rating?: number | null
+        }
+        Update: {
+          broker_id?: string | null
+          confirmation_sent_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_interested?: boolean | null
+          property_id?: string
+          reminder_sent_at?: string | null
+          scheduled_date?: string
+          scheduled_time?: string
+          status?: string | null
+          updated_at?: string | null
+          visited_at?: string | null
+          visitor_email?: string | null
+          visitor_feedback?: string | null
+          visitor_id?: string
+          visitor_name?: string
+          visitor_notes?: string | null
+          visitor_phone?: string
+          visitor_rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_visits_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "real_estate_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_visits_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_visits_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      real_estate_agencies: {
+        Row: {
+          address: string | null
+          banner_url: string | null
+          city_id: string
+          cnpj: string | null
+          created_at: string | null
+          creci_company: string | null
+          description: string | null
+          email: string | null
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          latitude: number | null
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          owner_id: string
+          phone: string | null
+          rating: number | null
+          total_properties: number | null
+          updated_at: string | null
+          website: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          address?: string | null
+          banner_url?: string | null
+          city_id: string
+          cnpj?: string | null
+          created_at?: string | null
+          creci_company?: string | null
+          description?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name: string
+          owner_id: string
+          phone?: string | null
+          rating?: number | null
+          total_properties?: number | null
+          updated_at?: string | null
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          banner_url?: string | null
+          city_id?: string
+          cnpj?: string | null
+          created_at?: string | null
+          creci_company?: string | null
+          description?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name?: string
+          owner_id?: string
+          phone?: string | null
+          rating?: number | null
+          total_properties?: number | null
+          updated_at?: string | null
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "real_estate_agencies_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "real_estate_agencies_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      real_estate_brokers: {
+        Row: {
+          agency_id: string | null
+          bio: string | null
+          cpf: string | null
+          created_at: string | null
+          creci: string
+          creci_state: string
+          email: string | null
+          full_name: string
+          id: string
+          is_active: boolean | null
+          is_available: boolean | null
+          is_verified: boolean | null
+          phone: string | null
+          photo_url: string | null
+          profile_id: string
+          specialties: string[] | null
+          total_rentals: number | null
+          total_sales: number | null
+          trust_score: number | null
+          updated_at: string | null
+          verification_source: string | null
+          verified_at: string | null
+          verified_by: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          agency_id?: string | null
+          bio?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          creci: string
+          creci_state: string
+          email?: string | null
+          full_name: string
+          id?: string
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          phone?: string | null
+          photo_url?: string | null
+          profile_id: string
+          specialties?: string[] | null
+          total_rentals?: number | null
+          total_sales?: number | null
+          trust_score?: number | null
+          updated_at?: string | null
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          agency_id?: string | null
+          bio?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          creci?: string
+          creci_state?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          is_active?: boolean | null
+          is_available?: boolean | null
+          is_verified?: boolean | null
+          phone?: string | null
+          photo_url?: string | null
+          profile_id?: string
+          specialties?: string[] | null
+          total_rentals?: number | null
+          total_sales?: number | null
+          trust_score?: number | null
+          updated_at?: string | null
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "real_estate_brokers_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "real_estate_agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "real_estate_brokers_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "real_estate_brokers_verified_by_fkey"
+            columns: ["verified_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -2493,6 +3089,10 @@ export type Database = {
         }[]
       }
       generate_freight_number: { Args: never; Returns: string }
+      increment_broker_trust: {
+        Args: { p_creci: string; p_uf: string }
+        Returns: undefined
+      }
       increment_coupon_usage: {
         Args: { coupon_id: string }
         Returns: undefined
@@ -2500,6 +3100,10 @@ export type Database = {
       increment_doctor_trust: {
         Args: { p_crm: string; p_uf: string }
         Returns: undefined
+      }
+      validate_creci_format: {
+        Args: { p_creci: string; p_uf: string }
+        Returns: boolean
       }
     }
     Enums: {
@@ -2517,6 +3121,13 @@ export type Database = {
         | "large_move"
         | "furniture"
         | "appliance"
+      guarantee_type:
+        | "guarantor"
+        | "insurance"
+        | "deposit"
+        | "credit_card"
+        | "capitalization"
+        | "advance_payment"
       medication_category:
         | "otc"
         | "simple"
@@ -2546,7 +3157,17 @@ export type Database = {
         | "approved"
         | "rejected"
         | "expired"
-      property_type: "house" | "apartment" | "commercial" | "land"
+      property_type:
+        | "house"
+        | "apartment"
+        | "commercial"
+        | "land"
+        | "condominium"
+        | "guesthouse"
+        | "farm"
+        | "warehouse"
+        | "office"
+      rental_modality: "monthly" | "daily" | "seasonal"
       ride_status:
         | "requested"
         | "accepted"
@@ -2732,6 +3353,14 @@ export const Constants = {
         "furniture",
         "appliance",
       ],
+      guarantee_type: [
+        "guarantor",
+        "insurance",
+        "deposit",
+        "credit_card",
+        "capitalization",
+        "advance_payment",
+      ],
       medication_category: [
         "otc",
         "simple",
@@ -2765,7 +3394,18 @@ export const Constants = {
         "rejected",
         "expired",
       ],
-      property_type: ["house", "apartment", "commercial", "land"],
+      property_type: [
+        "house",
+        "apartment",
+        "commercial",
+        "land",
+        "condominium",
+        "guesthouse",
+        "farm",
+        "warehouse",
+        "office",
+      ],
+      rental_modality: ["monthly", "daily", "seasonal"],
       ride_status: [
         "requested",
         "accepted",
