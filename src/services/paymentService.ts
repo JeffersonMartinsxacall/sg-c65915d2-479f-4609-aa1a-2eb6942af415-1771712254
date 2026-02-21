@@ -512,14 +512,14 @@ export const payoutAccountService = {
   }): Promise<any> {
     // Se marcar como padrão, desmarcar outras
     if (data.isDefault) {
-      await supabase
+      await (supabase as any)
         .from("payout_accounts")
-        .update({ is_default: false } as any)
+        .update({ is_default: false })
         .eq("user_id", data.userId);
     }
 
-    // Cast completo para evitar erro TS2589
-    const { data: account, error } = await (supabase as any)
+    // Cast completo em toda a operação para evitar TS2589
+    const result = await (supabase as any)
       .from("payout_accounts")
       .insert({
         user_id: data.userId,
@@ -538,8 +538,8 @@ export const payoutAccountService = {
       .select()
       .single();
 
-    if (error) throw error;
-    return account;
+    if (result.error) throw result.error;
+    return result.data;
   },
 
   // Listar contas
@@ -590,8 +590,8 @@ export const payoutService = {
     }
 
     // Criar solicitação de payout
-    // Cast completo para evitar erro TS2589
-    const { data: payout, error } = await (supabase as any)
+    // Cast completo em toda a operação para evitar TS2589
+    const result = await (supabase as any)
       .from("payouts")
       .insert({
         user_id: data.userId,
@@ -604,7 +604,8 @@ export const payoutService = {
       .select()
       .single();
 
-    if (error) throw error;
+    if (result.error) throw result.error;
+    const payout = result.data;
 
     // Debitar da carteira
     await walletService.debit({
