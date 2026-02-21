@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { userService } from "@/services/userService";
 import { cityService } from "@/services/cityService";
 import { orderService } from "@/services/orderService";
-import { Users, ShoppingBag, DollarSign, Activity } from "lucide-react";
+import { Users, ShoppingBag, DollarSign, Activity, Wallet, Car, Package, Pill, Wrench, Home, Heart, Clock } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -126,6 +126,25 @@ export default function Dashboard() {
               <div className="text-2xl font-bold">{stats.activeProviders}</div>
               <p className="text-xs text-muted-foreground">Online agora</p>
             </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Access Grid */}
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <Card 
+            className="rounded-2xl border-0 shadow-lg hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-purple-50 to-pink-50"
+            onClick={() => router.push("/payment/wallet")}
+          >
+            <CardContent className="p-6">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center mb-4">
+                <Wallet className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="font-bold text-slate-800 mb-1">Carteira</h3>
+              <p className="text-sm text-slate-600">Saldo: R$ 0,00</p>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-0 shadow-lg hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-blue-50 to-cyan-50">
           </Card>
         </div>
 

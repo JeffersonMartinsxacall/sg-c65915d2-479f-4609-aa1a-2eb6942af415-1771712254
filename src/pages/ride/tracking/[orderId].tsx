@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Car, MapPin, Navigation, Clock, Phone, MessageSquare, 
-  Star, CheckCircle2, Loader2, AlertCircle, X
+  Star, CheckCircle2, Loader2, AlertCircle, X, CreditCard
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -20,7 +20,7 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 export default function TrackRide() {
   const router = useRouter();
-  const { orderId } = router.query; // This is actually rideId
+  const { orderId } = router.query;
   const { toast } = useToast();
   
   const [ride, setRide] = useState<Ride | null>(null);
@@ -122,6 +122,19 @@ export default function TrackRide() {
       description: "Você pode solicitar uma nova corrida a qualquer momento",
     });
     router.push("/");
+  }
+
+  function handlePayment() {
+    if (!ride) return;
+    
+    router.push({
+      pathname: "/payment/checkout",
+      query: {
+        amount: ride.estimated_price?.toFixed(2) || "0.00",
+        rideId: ride.id,
+        description: `Pagamento da corrida - ${ride.pickup_address} → ${ride.dropoff_address}`,
+      },
+    });
   }
 
   function getStatusInfo() {
@@ -248,7 +261,7 @@ export default function TrackRide() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-4"
+                      className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-4 mb-6"
                     >
                       <p className="text-xs text-slate-600 font-bold mb-3">SEU MOTORISTA</p>
                       <div className="flex items-center gap-4">
@@ -285,7 +298,7 @@ export default function TrackRide() {
                 </AnimatePresence>
 
                 {/* Actions */}
-                <div className="mt-6 space-y-3">
+                <div className="space-y-3">
                   {ride?.status === "requested" && (
                     <Button
                       onClick={handleCancelRide}
@@ -297,12 +310,22 @@ export default function TrackRide() {
                   )}
 
                   {ride?.status === "completed" && (
-                    <Button
-                      onClick={() => router.push("/")}
-                      className="w-full h-12 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-bold"
-                    >
-                      Solicitar Nova Corrida
-                    </Button>
+                    <>
+                      <Button
+                        onClick={handlePayment}
+                        className="w-full h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 font-bold text-lg"
+                      >
+                        <CreditCard className="w-5 h-5 mr-2" />
+                        Pagar R$ {ride.estimated_price?.toFixed(2) || "0.00"}
+                      </Button>
+                      <Button
+                        onClick={() => router.push("/")}
+                        variant="outline"
+                        className="w-full h-12 rounded-2xl border-2 font-bold"
+                      >
+                        Solicitar Nova Corrida
+                      </Button>
+                    </>
                   )}
                 </div>
               </CardContent>
