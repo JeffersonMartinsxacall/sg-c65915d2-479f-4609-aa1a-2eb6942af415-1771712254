@@ -62,7 +62,7 @@ export default function PropertyDetailsPage() {
   const loadProperty = async () => {
     setLoading(true);
     try {
-      const propertyData = await realEstateService.getPropertyById(id as string);
+      const propertyData = await realEstateService.getProperty(id as string);
       
       if (propertyData) {
         setProperty(propertyData);
@@ -175,10 +175,13 @@ export default function PropertyDetailsPage() {
     const labels: Record<PropertyType, string> = {
       house: "Casa",
       apartment: "Apartamento",
-      condo: "Condomínio",
+      condominium: "Condomínio",
       commercial: "Comercial",
       land: "Terreno",
-      farm: "Chácara/Sítio"
+      farm: "Chácara/Sítio",
+      guesthouse: "Pousada",
+      warehouse: "Galpão",
+      office: "Escritório"
     };
     return labels[type] || type;
   };
@@ -491,9 +494,9 @@ export default function PropertyDetailsPage() {
                   <p className="text-blue-800">
                     Este imóvel aceita animais de estimação!
                   </p>
-                  {property.pet_details && (
+                  {property.pet_policy && (
                     <p className="text-sm text-blue-700 mt-2">
-                      {property.pet_details}
+                      {property.pet_policy}
                     </p>
                   )}
                 </CardContent>
@@ -561,11 +564,11 @@ export default function PropertyDetailsPage() {
                     </div>
                   )}
                   
-                  {property.additional_requirements && (
+                  {property.entry_requirements && (
                     <div>
                       <div className="font-semibold text-orange-900">Requisitos Adicionais</div>
                       <div className="text-orange-800 whitespace-pre-line">
-                        {property.additional_requirements}
+                        {property.entry_requirements}
                       </div>
                     </div>
                   )}
