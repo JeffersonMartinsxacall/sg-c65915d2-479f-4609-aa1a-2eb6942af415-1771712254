@@ -163,6 +163,28 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </Link>
+
+          <Link href="/real-estate">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-purple-700">
+                  <Home className="w-6 h-6" />
+                  Imóveis
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-4">
+                  Compra, venda e aluguel de imóveis. Busca avançada com filtro pet-friendly!
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🏠 Venda</span>
+                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🔑 Aluguel</span>
+                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🏖️ Diária</span>
+                  <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🐕 Pet-Friendly</span>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
