@@ -155,7 +155,7 @@ export const rideService = {
     dropoffLat: number;
     dropoffLng: number;
     categoryId: string;
-    vehicleType: "car" | "motorcycle" | "bicycle" | "scooter";
+    vehicleType: Database["public"]["Enums"]["vehicle_type"];
     estimatedDistance: number;
     estimatedPrice: number;
     specialRequirements?: SpecialRequirement;

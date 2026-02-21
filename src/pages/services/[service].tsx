@@ -1,87 +1,212 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { SEO } from "@/components/SEO";
-import { Header } from "@/components/Header";
+import Head from "next/head";
+import { ArrowLeft, Car, Package, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Search, MapPin, Clock, Star } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { motion } from "framer-motion";
 
 export default function ServicePage() {
   const router = useRouter();
   const { service } = router.query;
-  const [title, setTitle] = useState("");
+  const [serviceType, setServiceType] = useState<string>("");
 
   useEffect(() => {
-    if (!service) return;
-    
-    const serviceTitles: Record<string, string> = {
-      "ride-car": "Corridas de Carro",
-      "ride-bike": "Corridas de Moto",
-      "food": "Delivery de Comida",
-      "grocery": "Supermercado",
-      "pharmacy": "Farmácia",
-      "parcels": "Encomendas",
-      "services": "Serviços Gerais",
-      "real-estate-buy": "Comprar Imóveis",
-      "real-estate-rent": "Alugar Imóveis",
-      "cars-buy": "Comprar Veículos",
-      "cars-rent": "Alugar Veículos"
-    };
-
-    setTitle(serviceTitles[service as string] || "Serviço");
+    if (service && typeof service === "string") {
+      setServiceType(service);
+    }
   }, [service]);
 
+  const serviceConfig = {
+    ride: {
+      title: "Corrida",
+      description: "Transporte de passageiros",
+      icon: Car,
+      color: "from-blue-500 to-cyan-500",
+      subServices: [
+        {
+          id: "ride-regular",
+          name: "Corrida Regular",
+          description: "Transporte padrão de passageiros",
+          icon: "🚗",
+          action: () => router.push("/ride/request")
+        },
+        {
+          id: "ride-pet",
+          name: "Transporte de Pet",
+          description: "Veículo preparado para pets",
+          icon: "🐾",
+          action: () => router.push("/ride/request?special=pet")
+        },
+        {
+          id: "ride-elderly",
+          name: "Assistência a Idoso",
+          description: "Motorista treinado, tempo extra",
+          icon: "👴",
+          action: () => router.push("/ride/request?special=elderly")
+        },
+        {
+          id: "ride-child",
+          name: "Transporte de Criança",
+          description: "Cadeirinha e certificação",
+          icon: "👶",
+          action: () => router.push("/ride/request?special=child")
+        },
+        {
+          id: "ride-wheelchair",
+          name: "Acessível PCD",
+          description: "Veículo adaptado com rampa",
+          icon: "♿",
+          action: () => router.push("/ride/request?special=wheelchair")
+        },
+        {
+          id: "ride-vip",
+          name: "Serviço VIP",
+          description: "Discrição e privacidade total",
+          icon: "🎭",
+          action: () => router.push("/ride/request?special=vip")
+        },
+        {
+          id: "ride-pregnant",
+          name: "Gestante",
+          description: "Direção suave, prioridade",
+          icon: "🤰",
+          action: () => router.push("/ride/request?special=pregnant")
+        }
+      ]
+    },
+    freight: {
+      title: "Frete e Mudanças",
+      description: "Transporte de cargas e mudanças",
+      icon: Package,
+      color: "from-orange-500 to-red-500",
+      subServices: [
+        {
+          id: "freight-package",
+          name: "Pacote/Encomenda",
+          description: "Documentos, caixas, pequenas cargas",
+          icon: "📦",
+          action: () => router.push("/freight/request?type=package")
+        },
+        {
+          id: "freight-small",
+          name: "Mudança Pequena",
+          description: "Até 10m³, poucos móveis",
+          icon: "🪑",
+          action: () => router.push("/freight/request?type=small_move")
+        },
+        {
+          id: "freight-medium",
+          name: "Mudança Média",
+          description: "10-30m³, apartamento/casa pequena",
+          icon: "🏠",
+          action: () => router.push("/freight/request?type=medium_move")
+        },
+        {
+          id: "freight-large",
+          name: "Mudança Grande",
+          description: "30m³+, casa completa",
+          icon: "🏢",
+          action: () => router.push("/freight/request?type=large_move")
+        },
+        {
+          id: "freight-special",
+          name: "Carga Especial",
+          description: "Itens pesados, frágeis, valiosos",
+          icon: "⚠️",
+          action: () => router.push("/freight/request?type=special")
+        }
+      ]
+    }
+  };
+
+  const currentService = serviceType ? serviceConfig[serviceType as keyof typeof serviceConfig] : null;
+
+  if (!currentService) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-500">Carregando...</p>
+      </div>
+    );
+  }
+
+  const ServiceIcon = currentService.icon;
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <SEO title={`${title} - GoCity`} />
-      <Header onLoginClick={() => {}} onCitySelect={() => {}} />
+    <>
+      <Head>
+        <title>{currentService.title} - Gojek</title>
+      </Head>
 
-      <main className="container py-8">
-        <div className="mb-8">
-          <Button variant="outline" onClick={() => router.push("/")} className="mb-4">
-            ← Voltar
-          </Button>
-          <h1 className="text-3xl font-bold mb-4">{title}</h1>
-          
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-            <Input 
-              className="pl-10 h-12 text-lg" 
-              placeholder={`Buscar em ${title.toLowerCase()}...`} 
-            />
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50">
+        {/* Header */}
+        <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-40">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center gap-4">
+              <Button variant="ghost" size="icon" onClick={() => router.push("/")}>
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${currentService.color} flex items-center justify-center`}>
+                  <ServiceIcon className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold">{currentService.title}</h1>
+                  <p className="text-sm text-gray-600">{currentService.description}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        </header>
 
-        {/* Dynamic Content based on Service Type */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {/* Mock Items */}
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Card key={i} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
-              <div className="h-48 bg-slate-200 w-full" />
-              <CardContent className="p-4">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-bold text-lg">Item Exemplo {i}</h3>
-                  <div className="flex items-center gap-1 bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">
-                    <Star className="w-3 h-3 fill-current" /> 4.8
-                  </div>
-                </div>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Descrição breve do serviço ou produto oferecido nesta categoria.
-                </p>
-                <div className="flex items-center gap-4 text-sm text-slate-500">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" /> 20-30 min
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4" /> 1.2 km
-                  </div>
-                </div>
-              </CardContent>
+        <main className="container mx-auto px-4 py-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-4xl mx-auto"
+          >
+            <Card className="mb-8 border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50">
+              <CardHeader>
+                <CardTitle>Escolha o tipo de serviço</CardTitle>
+                <CardDescription>
+                  Selecione a opção que melhor atende sua necessidade
+                </CardDescription>
+              </CardHeader>
             </Card>
-          ))}
-        </div>
-      </main>
-    </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {currentService.subServices.map((subService, index) => (
+                <motion.div
+                  key={subService.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card
+                    className="cursor-pointer hover:shadow-xl transition-all border-2 hover:border-blue-400 h-full"
+                    onClick={subService.action}
+                  >
+                    <CardHeader className="text-center">
+                      <div className="text-6xl mb-4">{subService.icon}</div>
+                      <CardTitle className="text-lg">{subService.name}</CardTitle>
+                      <CardDescription className="text-sm">
+                        {subService.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button
+                        className={`w-full bg-gradient-to-r ${currentService.color} hover:opacity-90 text-white`}
+                      >
+                        Solicitar
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </main>
+      </div>
+    </>
   );
 }
