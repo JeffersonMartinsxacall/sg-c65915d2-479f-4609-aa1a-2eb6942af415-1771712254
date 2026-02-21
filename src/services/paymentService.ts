@@ -533,11 +533,9 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
-    // Isolar cliente Supabase com 'any' local para evitar TS2589
-    const localSupabase: any = supabase;
-    // @ts-ignore - Supressão necessária para TS2589 (instanciação profunda)
-    const { data: account, error } = await localSupabase
-      .from("payout_accounts")
+    // Usar cast 'as any' no payload para evitar erro de instanciação profunda (TS2589)
+    const { data: account, error } = await (supabase
+      .from("payout_accounts") as any)
       .insert(payload)
       .select()
       .single();
@@ -602,11 +600,9 @@ export const payoutService = {
       description: data.description || "Saque solicitado",
     };
 
-    // Isolar cliente Supabase com 'any' local para evitar TS2589
-    const localSupabase: any = supabase;
-    // @ts-ignore - Supressão necessária para TS2589 (instanciação profunda)
-    const { data: payout, error } = await localSupabase
-      .from("payouts")
+    // Usar cast 'as any' no payload para evitar erro de instanciação profunda (TS2589)
+    const { data: payout, error } = await (supabase
+      .from("payouts") as any)
       .insert(payload)
       .select()
       .single();
