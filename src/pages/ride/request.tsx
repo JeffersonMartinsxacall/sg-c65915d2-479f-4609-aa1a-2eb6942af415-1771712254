@@ -9,12 +9,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { MapPin, Navigation, Car, Clock, DollarSign, User, Phone } from "lucide-react";
 import { userService } from "@/services/userService";
-import { orderService } from "@/services/orderService";
+import { rideService } from "@/services/rideService";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-type ServiceProvider = Database["public"]["Tables"]["service_providers"]["Row"];
 
 export default function RequestRide() {
   const router = useRouter();
@@ -64,29 +63,39 @@ export default function RequestRide() {
 
     setIsLoading(true);
 
-    const orderData = {
-      user_id: user.id,
-      city_id: "00000000-0000-0000-0000-000000000000", // TODO: Get from user's selected city
-      service_type: "ride-car" as const,
-      status: "pending" as const,
-      pickup_location: origin,
-      delivery_location: destination,
+    // Using a default city ID if user doesn't have one
+    // In a real app, we would force city selection
+    const cityId = user.city_id || "00000000-0000-0000-0000-000000000000";
+
+    const rideData = {
+      customer_id: user.id,
+      city_id: cityId,
+      vehicle_type: "car" as const,
+      status: "requested" as const,
+      pickup_address: origin,
+      dropoff_address: destination,
       estimated_price: estimatedPrice,
       notes: notes || null,
+      payment_method: "cash",
+      // Adding dummy coordinates for now since we don't have map integration yet
+      pickup_latitude: 0,
+      pickup_longitude: 0,
+      dropoff_latitude: 0,
+      dropoff_longitude: 0
     };
 
-    const order = await orderService.createOrder(orderData);
+    const ride = await rideService.createRide(rideData);
 
-    if (order) {
+    if (ride) {
       toast({
         title: "Corrida solicitada! 🚗",
         description: "Procurando motoristas disponíveis...",
       });
-      router.push(`/ride/tracking/${order.id}`);
+      router.push(`/ride/tracking/${ride.id}`);
     } else {
       toast({
         title: "Erro ao solicitar corrida",
-        description: "Tente novamente em alguns instantes",
+        description: "Verifique se você selecionou uma cidade no perfil",
         variant: "destructive",
       });
     }
@@ -223,28 +232,6 @@ export default function RequestRide() {
                 </form>
               </CardContent>
             </Card>
-
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              <Card className="rounded-2xl border-0 shadow-sm">
-                <CardContent className="p-4 text-center">
-                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <User className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <p className="text-xs text-slate-600 font-medium">Motoristas</p>
-                  <p className="text-lg font-bold text-slate-800">Verificados</p>
-                </CardContent>
-              </Card>
-
-              <Card className="rounded-2xl border-0 shadow-sm">
-                <CardContent className="p-4 text-center">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <Phone className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <p className="text-xs text-slate-600 font-medium">Suporte</p>
-                  <p className="text-lg font-bold text-slate-800">24/7</p>
-                </CardContent>
-              </Card>
-            </div>
           </motion.div>
         </main>
       </div>

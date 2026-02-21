@@ -4,7 +4,7 @@ import { SEO } from "@/components/SEO";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Car, MapPin, Navigation, Clock, Phone, MessageSquare, 
@@ -12,83 +12,87 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { rideService } from "@/services/rideService";
 import type { Database } from "@/integrations/supabase/types";
 
-type Order = Database["public"]["Tables"]["orders"]["Row"];
-type ServiceProvider = Database["public"]["Tables"]["service_providers"]["Row"];
+type Ride = Database["public"]["Tables"]["rides"]["Row"];
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 export default function TrackRide() {
   const router = useRouter();
-  const { orderId } = router.query;
+  const { orderId } = router.query; // This is actually rideId
   const { toast } = useToast();
   
-  const [order, setOrder] = useState<Order | null>(null);
-  const [provider, setProvider] = useState<ServiceProvider | null>(null);
+  const [ride, setRide] = useState<Ride | null>(null);
+  const [driver, setDriver] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showChat, setShowChat] = useState(false);
 
   useEffect(() => {
     if (orderId && typeof orderId === "string") {
-      loadOrder(orderId);
-      subscribeToOrderUpdates(orderId);
+      loadRide(orderId);
+      subscribeToRideUpdates(orderId);
     }
   }, [orderId]);
 
-  async function loadOrder(id: string) {
+  async function loadRide(id: string) {
     setIsLoading(true);
-    
-    const { data: orderData, error: orderError } = await supabase
-      .from("orders")
-      .select("*")
-      .eq("id", id)
-      .single();
+    const rideData = await rideService.getRide(id);
 
-    if (orderError || !orderData) {
+    if (!rideData) {
       toast({
-        title: "Erro ao carregar pedido",
-        description: "Pedido não encontrado",
+        title: "Erro ao carregar corrida",
+        description: "Corrida não encontrada",
         variant: "destructive",
       });
       router.push("/");
       return;
     }
 
-    setOrder(orderData as Order);
+    setRide(rideData);
 
-    if (orderData.provider_id) {
-      const { data: providerData } = await supabase
-        .from("service_providers")
-        .select("*")
-        .eq("id", orderData.provider_id)
-        .single();
-
-      if (providerData) {
-        setProvider(providerData as ServiceProvider);
-      }
+    if (rideData.driver_id) {
+      loadDriver(rideData.driver_id);
     }
 
     setIsLoading(false);
   }
 
-  function subscribeToOrderUpdates(id: string) {
+  async function loadDriver(driverId: string) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", driverId)
+      .single();
+
+    if (data) {
+      setDriver(data);
+    }
+  }
+
+  function subscribeToRideUpdates(id: string) {
     const channel = supabase
-      .channel(`order-${id}`)
+      .channel(`ride-${id}`)
       .on(
         "postgres_changes",
         {
           event: "UPDATE",
           schema: "public",
-          table: "orders",
+          table: "rides",
           filter: `id=eq.${id}`,
         },
         (payload) => {
-          setOrder(payload.new as Order);
+          const updatedRide = payload.new as Ride;
+          setRide(updatedRide);
           
-          if (payload.new.status === "confirmed") {
+          if (updatedRide.status === "accepted" && !driver) {
             toast({
-              title: "Motorista confirmado! 🎉",
+              title: "Motorista encontrado! 🎉",
               description: "Seu motorista está a caminho",
             });
+            if (updatedRide.driver_id) {
+              loadDriver(updatedRide.driver_id);
+            }
           }
         }
       )
@@ -99,15 +103,12 @@ export default function TrackRide() {
     };
   }
 
-  async function handleCancelOrder() {
+  async function handleCancelRide() {
     if (!orderId || typeof orderId !== "string") return;
 
-    const { error } = await supabase
-      .from("orders")
-      .update({ status: "cancelled" })
-      .eq("id", orderId);
+    const success = await rideService.cancelRide(orderId);
 
-    if (error) {
+    if (!success) {
       toast({
         title: "Erro ao cancelar",
         description: "Tente novamente",
@@ -124,17 +125,17 @@ export default function TrackRide() {
   }
 
   function getStatusInfo() {
-    if (!order) return { icon: Loader2, text: "Carregando...", color: "blue", bgColor: "blue" };
+    if (!ride) return { icon: Loader2, text: "Carregando...", color: "blue", bgColor: "blue" };
 
     const statusMap = {
-      pending: { 
+      requested: { 
         icon: Loader2, 
         text: "Procurando motorista...", 
         color: "blue",
         bgColor: "blue",
         description: "Aguarde enquanto encontramos o melhor motorista para você"
       },
-      confirmed: { 
+      accepted: { 
         icon: CheckCircle2, 
         text: "Motorista confirmado!", 
         color: "emerald",
@@ -164,7 +165,7 @@ export default function TrackRide() {
       },
     };
 
-    return statusMap[order.status as keyof typeof statusMap] || statusMap.pending;
+    return statusMap[ride.status as keyof typeof statusMap] || statusMap.requested;
   }
 
   const statusInfo = getStatusInfo();
@@ -200,8 +201,8 @@ export default function TrackRide() {
             <Card className="rounded-3xl shadow-xl border-0 overflow-hidden mb-6">
               <div className={`bg-gradient-to-r from-${statusInfo.bgColor}-500 to-${statusInfo.bgColor}-600 p-8 text-white text-center`}>
                 <motion.div
-                  animate={{ rotate: order?.status === "pending" ? 360 : 0 }}
-                  transition={{ duration: 2, repeat: order?.status === "pending" ? Infinity : 0 }}
+                  animate={{ rotate: ride?.status === "requested" ? 360 : 0 }}
+                  transition={{ duration: 2, repeat: ride?.status === "requested" ? Infinity : 0 }}
                   className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-3xl flex items-center justify-center mx-auto mb-4"
                 >
                   <StatusIcon className="w-10 h-10" />
@@ -219,7 +220,7 @@ export default function TrackRide() {
                     </div>
                     <div className="flex-1">
                       <p className="text-xs text-slate-600 font-medium mb-1">Origem</p>
-                      <p className="font-bold text-slate-800">{order?.pickup_location}</p>
+                      <p className="font-bold text-slate-800">{ride?.pickup_address}</p>
                     </div>
                   </div>
 
@@ -229,14 +230,14 @@ export default function TrackRide() {
                     </div>
                     <div className="flex-1">
                       <p className="text-xs text-slate-600 font-medium mb-1">Destino</p>
-                      <p className="font-bold text-slate-800">{order?.delivery_location}</p>
+                      <p className="font-bold text-slate-800">{ride?.dropoff_address}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Driver Info */}
                 <AnimatePresence>
-                  {provider && order?.status !== "pending" && (
+                  {driver && ride?.status !== "requested" && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
@@ -247,14 +248,14 @@ export default function TrackRide() {
                       <div className="flex items-center gap-4">
                         <Avatar className="w-14 h-14 border-4 border-white shadow-lg">
                           <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-bold text-lg">
-                            {provider.name?.charAt(0) || "M"}
+                            {driver.full_name?.charAt(0) || "M"}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
-                          <p className="font-bold text-slate-800">{provider.name}</p>
+                          <p className="font-bold text-slate-800">{driver.full_name}</p>
                           <div className="flex items-center gap-1 mt-1">
                             <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                            <span className="text-sm font-bold text-slate-700">{provider.rating || 5.0}</span>
+                            <span className="text-sm font-bold text-slate-700">{driver.rating || 5.0}</span>
                           </div>
                         </div>
                         <div className="flex gap-2">
@@ -279,9 +280,9 @@ export default function TrackRide() {
 
                 {/* Actions */}
                 <div className="mt-6 space-y-3">
-                  {order?.status === "pending" && (
+                  {ride?.status === "requested" && (
                     <Button
-                      onClick={handleCancelOrder}
+                      onClick={handleCancelRide}
                       variant="outline"
                       className="w-full h-12 rounded-2xl border-2 border-red-200 text-red-600 hover:bg-red-50 font-bold"
                     >
@@ -289,7 +290,7 @@ export default function TrackRide() {
                     </Button>
                   )}
 
-                  {order?.status === "completed" && (
+                  {ride?.status === "completed" && (
                     <Button
                       onClick={() => router.push("/")}
                       className="w-full h-12 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-bold"
@@ -302,13 +303,13 @@ export default function TrackRide() {
             </Card>
 
             {/* Price Info */}
-            {order?.estimated_price && (
+            {ride?.estimated_price && (
               <Card className="rounded-2xl shadow-sm border-0">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-600 font-medium">Preço estimado</span>
                     <span className="text-2xl font-black text-slate-800">
-                      R$ {order.estimated_price.toFixed(2)}
+                      R$ {ride.estimated_price.toFixed(2)}
                     </span>
                   </div>
                 </CardContent>

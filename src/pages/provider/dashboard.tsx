@@ -13,22 +13,20 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { userService } from "@/services/userService";
-import { orderService } from "@/services/orderService";
+import { rideService } from "@/services/rideService";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-type Order = Database["public"]["Tables"]["orders"]["Row"];
-type ServiceProvider = Database["public"]["Tables"]["service_providers"]["Row"];
+type Ride = Database["public"]["Tables"]["rides"]["Row"];
 
 export default function ProviderDashboard() {
   const router = useRouter();
   const { toast } = useToast();
   const [user, setUser] = useState<Profile | null>(null);
-  const [provider, setProvider] = useState<ServiceProvider | null>(null);
   const [isOnline, setIsOnline] = useState(false);
-  const [pendingOrders, setPendingOrders] = useState<Order[]>([]);
-  const [activeOrders, setActiveOrders] = useState<Order[]>([]);
+  const [availableRides, setAvailableRides] = useState<Ride[]>([]);
+  const [myRides, setMyRides] = useState<Ride[]>([]);
   const [stats, setStats] = useState({
     totalEarnings: 0,
     completedRides: 0,
@@ -40,69 +38,77 @@ export default function ProviderDashboard() {
   }, []);
 
   useEffect(() => {
-    if (provider) {
-      loadOrders();
-      subscribeToOrders();
+    if (user && isOnline) {
+      loadRides();
+      subscribeToRides();
     }
-  }, [provider]);
+  }, [user, isOnline]);
 
   async function checkProvider() {
     const profile = await userService.getCurrentProfile();
-    if (!profile || profile.role !== "service_provider") {
+    if (!profile) {
       toast({
         title: "Acesso negado",
-        description: "Esta área é apenas para prestadores de serviço",
+        description: "Faça login para acessar o painel",
         variant: "destructive",
       });
       router.push("/");
       return;
     }
-    setUser(profile);
 
-    const { data: providerData } = await supabase
-      .from("service_providers")
-      .select("*")
-      .eq("user_id", profile.id)
-      .single();
-
-    if (providerData) {
-      setProvider(providerData as ServiceProvider);
-      setIsOnline(providerData.is_available || false);
+    // Check if user has driver role (service_provider)
+    if (profile.role !== "service_provider" && profile.role !== "admin") {
+       toast({
+        title: "Acesso negado",
+        description: "Apenas prestadores de serviço podem acessar esta área",
+        variant: "destructive",
+      });
+      router.push("/");
+      return;
     }
+
+    setUser(profile);
+    setIsOnline(profile.is_active || false);
+    setStats(prev => ({ ...prev, rating: profile.rating || 5.0 }));
   }
 
-  async function loadOrders() {
-    if (!provider) return;
+  async function loadRides() {
+    if (!user) return;
 
-    const orders = await orderService.getProviderOrders(provider.id);
-    setPendingOrders(orders.filter(o => o.status === "pending"));
-    setActiveOrders(orders.filter(o => o.status === "confirmed" || o.status === "in_progress"));
+    // Load available rides in the city
+    const available = await rideService.getAvailableRides(user.city_id || undefined);
+    setAvailableRides(available);
 
-    const completed = orders.filter(o => o.status === "completed");
-    const totalEarnings = completed.reduce((sum, o) => sum + (o.final_price || o.estimated_price || 0), 0);
+    // Load driver's active and past rides
+    const mine = await rideService.getDriverRides(user.id);
+    setMyRides(mine);
+
+    // Calculate stats
+    const completed = mine.filter(r => r.status === "completed");
+    const totalEarnings = completed.reduce((sum, r) => sum + (r.final_price || r.estimated_price || 0), 0);
     
-    setStats({
+    setStats(prev => ({
+      ...prev,
       totalEarnings,
       completedRides: completed.length,
-      rating: provider.rating || 5.0,
-    });
+    }));
   }
 
-  function subscribeToOrders() {
-    if (!provider) return;
+  function subscribeToRides() {
+    if (!user) return;
 
     const channel = supabase
-      .channel("provider-orders")
+      .channel("available-rides")
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
-          table: "orders",
-          filter: `service_type=eq.ride-car`,
+          table: "rides",
+          filter: `status=eq.requested`,
         },
         () => {
-          loadOrders();
+          loadRides();
           toast({
             title: "Nova corrida disponível! 🚗",
             description: "Aceite para iniciar",
@@ -117,58 +123,57 @@ export default function ProviderDashboard() {
   }
 
   async function handleToggleOnline(checked: boolean) {
-    if (!provider) return;
+    if (!user) return;
 
-    const { error } = await supabase
-      .from("service_providers")
-      .update({ is_available: checked })
-      .eq("id", provider.id);
-
-    if (error) {
-      toast({
-        title: "Erro ao atualizar status",
-        variant: "destructive",
-      });
-      return;
+    // In a real app we would update a specific driver availability table
+    // For now we just update local state since profiles table doesn't have is_available
+    setIsOnline(checked);
+    
+    if (checked) {
+      loadRides();
+    } else {
+      setAvailableRides([]);
     }
 
-    setIsOnline(checked);
     toast({
       title: checked ? "Você está online! 🟢" : "Você está offline 🔴",
       description: checked ? "Aguardando novas corridas" : "Não receberá novas corridas",
     });
   }
 
-  async function handleAcceptOrder(orderId: string) {
-    if (!provider) return;
+  async function handleAcceptRide(rideId: string) {
+    if (!user) return;
 
-    const success = await orderService.assignProvider(orderId, provider.id);
+    const success = await rideService.acceptRide(rideId, user.id);
     
     if (success) {
       toast({
         title: "Corrida aceita! 🎉",
         description: "Entre em contato com o passageiro",
       });
-      loadOrders();
+      loadRides();
     } else {
       toast({
         title: "Erro ao aceitar corrida",
+        description: "Talvez outro motorista já tenha aceitado",
         variant: "destructive",
       });
     }
   }
 
-  async function handleCompleteOrder(orderId: string) {
-    const success = await orderService.updateOrderStatus(orderId, "completed");
+  async function handleUpdateStatus(rideId: string, status: any) {
+    const success = await rideService.updateRideStatus(rideId, status);
     
     if (success) {
       toast({
-        title: "Corrida finalizada! ✅",
-        description: "Aguarde a próxima corrida",
+        title: "Status atualizado! ✅",
       });
-      loadOrders();
+      loadRides();
     }
   }
+
+  // Filter active rides (accepted or in_progress)
+  const activeRides = myRides.filter(r => r.status === "accepted" || r.status === "in_progress");
 
   return (
     <>
@@ -257,17 +262,76 @@ export default function ProviderDashboard() {
               </Card>
             </div>
 
-            {/* Pending Orders */}
-            {isOnline && pendingOrders.length > 0 && (
+            {/* Active Rides (In Progress) */}
+            {activeRides.length > 0 && (
+              <div className="mb-8">
+                <h2 className="text-xl font-bold text-slate-800 mb-4">
+                  🚗 Corridas em Andamento
+                </h2>
+                <div className="space-y-4">
+                  {activeRides.map((ride) => (
+                    <Card key={ride.id} className="rounded-2xl shadow-lg border-0 border-l-8 border-l-purple-500">
+                      <CardContent className="p-6">
+                        <div className="space-y-4 mb-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <Car className="w-5 h-5 text-purple-600" />
+                              </div>
+                              <div>
+                                <p className="font-bold text-slate-800">
+                                  {ride.status === "accepted" ? "A caminho do passageiro" : "Em rota de destino"}
+                                </p>
+                                <p className="text-xs text-slate-600">Corrida #{ride.id.slice(0, 8)}</p>
+                              </div>
+                            </div>
+                            
+                            {ride.status === "accepted" ? (
+                              <Button
+                                onClick={() => handleUpdateStatus(ride.id, "in_progress")}
+                                className="h-10 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 font-bold"
+                              >
+                                Iniciar Corrida
+                              </Button>
+                            ) : (
+                              <Button
+                                onClick={() => handleUpdateStatus(ride.id, "completed")}
+                                className="h-10 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold"
+                              >
+                                Finalizar
+                              </Button>
+                            )}
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                            <div>
+                              <p className="text-xs text-slate-600 font-medium mb-1">Origem</p>
+                              <p className="text-sm font-bold text-slate-800">{ride.pickup_address}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-600 font-medium mb-1">Destino</p>
+                              <p className="text-sm font-bold text-slate-800">{ride.dropoff_address}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Available Rides (Pending) */}
+            {isOnline && availableRides.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-xl font-bold text-slate-800 mb-4">
                   🔔 Novas Corridas Disponíveis
                 </h2>
                 <div className="space-y-4">
                   <AnimatePresence>
-                    {pendingOrders.map((order) => (
+                    {availableRides.map((ride) => (
                       <motion.div
-                        key={order.id}
+                        key={ride.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 20 }}
@@ -275,7 +339,7 @@ export default function ProviderDashboard() {
                         <Card className="rounded-2xl shadow-lg border-0 overflow-hidden">
                           <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 text-white">
                             <div className="flex items-center justify-between">
-                              <p className="font-bold">Nova Corrida</p>
+                              <p className="font-bold">Nova Solicitação</p>
                               <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
                                 <Clock className="w-4 h-4" />
                                 <span className="text-sm font-medium">Agora</span>
@@ -288,14 +352,14 @@ export default function ProviderDashboard() {
                                 <MapPin className="w-5 h-5 text-blue-600 mt-1" />
                                 <div>
                                   <p className="text-xs text-slate-600 font-medium">Origem</p>
-                                  <p className="font-bold text-slate-800">{order.pickup_location}</p>
+                                  <p className="font-bold text-slate-800">{ride.pickup_address}</p>
                                 </div>
                               </div>
                               <div className="flex items-start gap-3">
                                 <Navigation className="w-5 h-5 text-purple-600 mt-1" />
                                 <div>
                                   <p className="text-xs text-slate-600 font-medium">Destino</p>
-                                  <p className="font-bold text-slate-800">{order.delivery_location}</p>
+                                  <p className="font-bold text-slate-800">{ride.dropoff_address}</p>
                                 </div>
                               </div>
                             </div>
@@ -303,11 +367,11 @@ export default function ProviderDashboard() {
                               <div>
                                 <p className="text-xs text-slate-600 font-medium">Preço Estimado</p>
                                 <p className="text-xl font-black text-emerald-600">
-                                  R$ {order.estimated_price?.toFixed(2)}
+                                  R$ {ride.estimated_price?.toFixed(2)}
                                 </p>
                               </div>
                               <Button
-                                onClick={() => handleAcceptOrder(order.id)}
+                                onClick={() => handleAcceptRide(ride.id)}
                                 className="h-12 px-8 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-bold"
                               >
                                 Aceitar Corrida
@@ -322,57 +386,8 @@ export default function ProviderDashboard() {
               </div>
             )}
 
-            {/* Active Orders */}
-            {activeOrders.length > 0 && (
-              <div>
-                <h2 className="text-xl font-bold text-slate-800 mb-4">
-                  🚗 Corridas em Andamento
-                </h2>
-                <div className="space-y-4">
-                  {activeOrders.map((order) => (
-                    <Card key={order.id} className="rounded-2xl shadow-lg border-0">
-                      <CardContent className="p-6">
-                        <div className="space-y-4 mb-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                                <Car className="w-5 h-5 text-blue-600" />
-                              </div>
-                              <div>
-                                <p className="font-bold text-slate-800">
-                                  {order.status === "confirmed" ? "Confirmado" : "Em Andamento"}
-                                </p>
-                                <p className="text-xs text-slate-600">Pedido #{order.id.slice(0, 8)}</p>
-                              </div>
-                            </div>
-                            <Button
-                              onClick={() => handleCompleteOrder(order.id)}
-                              className="h-10 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold"
-                            >
-                              Finalizar
-                            </Button>
-                          </div>
-                          
-                          <div className="grid grid-cols-2 gap-4 pt-4 border-t">
-                            <div>
-                              <p className="text-xs text-slate-600 font-medium mb-1">Origem</p>
-                              <p className="text-sm font-bold text-slate-800">{order.pickup_location}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs text-slate-600 font-medium mb-1">Destino</p>
-                              <p className="text-sm font-bold text-slate-800">{order.delivery_location}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Empty State */}
-            {isOnline && pendingOrders.length === 0 && activeOrders.length === 0 && (
+            {isOnline && availableRides.length === 0 && activeRides.length === 0 && (
               <Card className="rounded-3xl shadow-sm border-0 p-12 text-center">
                 <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-4">
                   <Car className="w-10 h-10 text-blue-600" />
