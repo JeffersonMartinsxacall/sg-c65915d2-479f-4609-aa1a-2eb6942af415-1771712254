@@ -13,8 +13,6 @@ import {
 export default function Home() {
   const router = useRouter();
 
-  console.log("Home component rendering - no auth check");
-
   const mainServices = [
     {
       id: "food",
