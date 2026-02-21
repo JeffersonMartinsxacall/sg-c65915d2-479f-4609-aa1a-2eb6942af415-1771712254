@@ -4,8 +4,59 @@ import type { Database } from "@/integrations/supabase/types";
 type Ride = Database["public"]["Tables"]["rides"]["Row"];
 type RideInsert = Database["public"]["Tables"]["rides"]["Insert"];
 type RideStatus = Database["public"]["Enums"]["ride_status"];
+type VehicleCategory = Database["public"]["Tables"]["ride_vehicle_categories"]["Row"];
 
 export const rideService = {
+  // ===== CATEGORIAS DE VEÍCULOS =====
+  
+  async getVehicleCategories(): Promise<VehicleCategory[]> {
+    const { data, error } = await supabase
+      .from("ride_vehicle_categories")
+      .select("*")
+      .eq("is_active", true)
+      .order("base_price_per_km", { ascending: true });
+
+    if (error) {
+      console.error("Error fetching vehicle categories:", error);
+      return [];
+    }
+
+    return data || [];
+  },
+
+  async getVehicleCategory(categoryId: string): Promise<VehicleCategory | null> {
+    const { data, error } = await supabase
+      .from("ride_vehicle_categories")
+      .select("*")
+      .eq("id", categoryId)
+      .single();
+
+    if (error) {
+      console.error("Error fetching vehicle category:", error);
+      return null;
+    }
+
+    return data;
+  },
+
+  // ===== CÁLCULO DE PREÇOS =====
+  
+  async calculatePrice(categoryId: string, distanceKm: number): Promise<number> {
+    const { data, error } = await supabase.rpc("calculate_ride_price", {
+      category_id: categoryId,
+      distance_km: distanceKm,
+    });
+
+    if (error) {
+      console.error("Error calculating price:", error);
+      return 0;
+    }
+
+    return data || 0;
+  },
+
+  // ===== CORRIDAS =====
+
   async createRide(ride: RideInsert): Promise<Ride | null> {
     const { data, error } = await supabase
       .from("rides")
@@ -51,7 +102,7 @@ export const rideService = {
     return data || [];
   },
 
-  async getAvailableRides(cityId?: string): Promise<Ride[]> {
+  async getAvailableRides(cityId?: string, vehicleType?: string): Promise<Ride[]> {
     let query = supabase
       .from("rides")
       .select("*")
@@ -59,6 +110,10 @@ export const rideService = {
 
     if (cityId) {
       query = query.eq("city_id", cityId);
+    }
+
+    if (vehicleType) {
+      query = query.eq("vehicle_type", vehicleType);
     }
 
     const { data, error } = await query.order("created_at", { ascending: false });

@@ -1070,6 +1070,60 @@ export type Database = {
           },
         ]
       }
+      ride_vehicle_categories: {
+        Row: {
+          base_price: number
+          created_at: string | null
+          description: string | null
+          display_name: string
+          display_order: number | null
+          icon_emoji: string | null
+          id: string
+          is_active: boolean | null
+          minimum_fare: number
+          name: string
+          price_per_km: number
+          price_per_minute: number
+          speed_factor: number | null
+          surge_multiplier: number | null
+          vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Insert: {
+          base_price?: number
+          created_at?: string | null
+          description?: string | null
+          display_name: string
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          minimum_fare?: number
+          name: string
+          price_per_km?: number
+          price_per_minute?: number
+          speed_factor?: number | null
+          surge_multiplier?: number | null
+          vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Update: {
+          base_price?: number
+          created_at?: string | null
+          description?: string | null
+          display_name?: string
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          minimum_fare?: number
+          name?: string
+          price_per_km?: number
+          price_per_minute?: number
+          speed_factor?: number | null
+          surge_multiplier?: number | null
+          vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Relationships: []
+      }
       rides: {
         Row: {
           accepted_at: string | null
@@ -1091,6 +1145,7 @@ export type Database = {
           pickup_address: string
           pickup_latitude: number | null
           pickup_longitude: number | null
+          ride_category_id: string | null
           status: Database["public"]["Enums"]["ride_status"] | null
           vehicle_id: string | null
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
@@ -1115,6 +1170,7 @@ export type Database = {
           pickup_address: string
           pickup_latitude?: number | null
           pickup_longitude?: number | null
+          ride_category_id?: string | null
           status?: Database["public"]["Enums"]["ride_status"] | null
           vehicle_id?: string | null
           vehicle_type: Database["public"]["Enums"]["vehicle_type"]
@@ -1139,6 +1195,7 @@ export type Database = {
           pickup_address?: string
           pickup_latitude?: number | null
           pickup_longitude?: number | null
+          ride_category_id?: string | null
           status?: Database["public"]["Enums"]["ride_status"] | null
           vehicle_id?: string | null
           vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
@@ -1163,6 +1220,13 @@ export type Database = {
             columns: ["driver_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_ride_category_id_fkey"
+            columns: ["ride_category_id"]
+            isOneToOne: false
+            referencedRelation: "ride_vehicle_categories"
             referencedColumns: ["id"]
           },
           {
@@ -1626,6 +1690,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_ride_price: {
+        Args: {
+          category_id_param: string
+          distance_km: number
+          duration_minutes: number
+          surge_multiplier_param?: number
+        }
+        Returns: number
+      }
       increment_coupon_usage: {
         Args: { coupon_id: string }
         Returns: undefined
