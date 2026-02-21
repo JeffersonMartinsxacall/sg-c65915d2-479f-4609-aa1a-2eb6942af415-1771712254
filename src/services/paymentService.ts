@@ -533,12 +533,11 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
-    // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const { data: account, error } = await supabase
+    // Isolar cliente Supabase com 'any' local para evitar TS2589
+    const localSupabase: any = supabase;
+    const { data: account, error } = await localSupabase
       .from("payout_accounts")
-      .insert(payload as any)
+      .insert(payload)
       .select()
       .single();
 
@@ -602,12 +601,11 @@ export const payoutService = {
       description: data.description || "Saque solicitado",
     };
 
-    // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const { data: payout, error } = await supabase
+    // Isolar cliente Supabase com 'any' local para evitar TS2589
+    const localSupabase: any = supabase;
+    const { data: payout, error } = await localSupabase
       .from("payouts")
-      .insert(payload as any)
+      .insert(payload)
       .select()
       .single();
 
