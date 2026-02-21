@@ -22,6 +22,7 @@ interface CartContextType {
   restaurantName: string | null;
   subtotal: number;
   totalItems: number;
+  totalPrice: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -93,6 +94,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
+  const totalPrice = subtotal; // Pode adicionar taxas aqui se necessário
 
   return (
     <CartContext.Provider
@@ -106,6 +108,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         restaurantName,
         subtotal,
         totalItems,
+        totalPrice,
       }}
     >
       {children}

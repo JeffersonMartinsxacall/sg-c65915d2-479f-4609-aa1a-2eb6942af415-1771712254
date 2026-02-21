@@ -26,9 +26,9 @@ import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
 type FoodOrder = Database["public"]["Tables"]["food_orders"]["Row"] & {
-  restaurants?: Database["public"]["Tables"]["restaurants"]["Row"];
-  profiles?: Database["public"]["Tables"]["profiles"]["Row"];
-  delivery_driver?: Database["public"]["Tables"]["profiles"]["Row"];
+  restaurants?: Partial<Database["public"]["Tables"]["restaurants"]["Row"]>;
+  profiles?: Partial<Database["public"]["Tables"]["profiles"]["Row"]>;
+  delivery_driver?: Partial<Database["public"]["Tables"]["profiles"]["Row"]>;
 };
 
 export default function TrackFoodOrder() {
