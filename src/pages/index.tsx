@@ -2,30 +2,25 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { authService } from "@/services/authService";
 import {
   MapPin,
   Bell,
   Search,
-  Car,
-  UtensilsCrossed,
-  ShoppingBag,
-  Package,
-  Heart,
   Home as HomeIcon,
-  Wrench,
-  Truck,
+  ShoppingBag,
+  Gift,
   Sparkles,
   ChevronRight,
+  Percent,
   Star,
-  Clock,
   TrendingUp,
-  Gift,
-  Percent
+  Clock
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { ServiceCard } from "@/components/ServiceCard";
+import { PromoCarousel } from "@/components/PromoCarousel";
+import { QuickAction } from "@/components/QuickAction";
+import { FavoriteCard } from "@/components/FavoriteCard";
 
 export default function Home() {
   const router = useRouter();
@@ -127,27 +122,6 @@ export default function Home() {
     }
   ];
 
-  const promos = [
-    {
-      title: "Ganhe R$ 20 OFF",
-      subtitle: "Na primeira compra acima de R$ 50",
-      color: "from-purple-600 to-pink-600",
-      badge: "NOVO"
-    },
-    {
-      title: "Frete Grátis",
-      subtitle: "Pedidos acima de R$ 30",
-      color: "from-green-600 to-emerald-600",
-      badge: "POPULAR"
-    },
-    {
-      title: "Cashback 10%",
-      subtitle: "Em todos os pedidos até domingo",
-      color: "from-orange-600 to-red-600",
-      badge: "OFERTA"
-    }
-  ];
-
   const favorites = [
     { name: "McDonald's", time: "15-25 min", rating: "4.8", category: "Lanches", image: "🍔" },
     { name: "Carrefour", time: "20-30 min", rating: "4.7", category: "Mercado", image: "🛒" },
@@ -209,18 +183,15 @@ export default function Home() {
           <div className="py-4">
             <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">
               {quickActions.map((action, index) => (
-                <motion.button
+                <QuickAction
                   key={action.label}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="flex flex-col items-center gap-2 min-w-[70px] hover:scale-105 active:scale-95 transition-transform"
-                >
-                  <div className={`w-14 h-14 ${action.bgColor} rounded-2xl flex items-center justify-center shadow-sm`}>
-                    <action.icon className={`w-6 h-6 ${action.color}`} />
-                  </div>
-                  <span className="text-xs font-medium text-gray-700">{action.label}</span>
-                </motion.button>
+                  icon={action.icon}
+                  label={action.label}
+                  color={action.color}
+                  bgColor={action.bgColor}
+                  delay={index * 0.05}
+                  onClick={() => {}}
+                />
               ))}
             </div>
           </div>
@@ -229,58 +200,21 @@ export default function Home() {
           <div className="mb-6">
             <div className="grid grid-cols-4 gap-3">
               {mainServices.map((service, index) => (
-                <motion.button
+                <ServiceCard
                   key={service.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.03 }}
-                  whileTap={{ scale: 0.95 }}
+                  icon={service.icon}
+                  name={service.name}
+                  color={service.color}
                   onClick={() => router.push(service.path)}
-                  className="group"
-                >
-                  <div className="bg-white rounded-2xl p-3 shadow-sm hover:shadow-md transition-all border border-gray-100">
-                    <div className={`${service.color} w-full aspect-square rounded-xl flex items-center justify-center text-3xl mb-2 group-hover:scale-105 transition-transform shadow-sm`}>
-                      {service.icon}
-                    </div>
-                    <p className="text-xs font-medium text-gray-800 text-center leading-tight">
-                      {service.name}
-                    </p>
-                  </div>
-                </motion.button>
+                  delay={index * 0.03}
+                />
               ))}
             </div>
           </div>
 
           {/* Promo Carousel */}
           <div className="mb-6">
-            <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
-              {promos.map((promo, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 + index * 0.1 }}
-                  className="min-w-[280px] snap-start"
-                >
-                  <Card className={`bg-gradient-to-br ${promo.color} text-white border-none shadow-lg overflow-hidden relative`}>
-                    <div className="p-6">
-                      <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30 mb-3">
-                        {promo.badge}
-                      </Badge>
-                      <h3 className="text-xl font-bold mb-1">{promo.title}</h3>
-                      <p className="text-sm text-white/90">{promo.subtitle}</p>
-                      <Button 
-                        size="sm" 
-                        className="mt-4 bg-white text-gray-900 hover:bg-white/90 font-semibold"
-                      >
-                        Aproveitar
-                      </Button>
-                    </div>
-                    <div className="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
+            <PromoCarousel />
           </div>
 
           {/* Favorites Section */}
@@ -295,52 +229,29 @@ export default function Home() {
 
             <div className="grid grid-cols-2 gap-3">
               {favorites.map((fav, index) => (
-                <motion.div
+                <FavoriteCard
                   key={index}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 + index * 0.05 }}
-                  whileTap={{ scale: 0.98 }}
+                  name={fav.name}
+                  time={fav.time}
+                  rating={fav.rating}
+                  category={fav.category}
+                  image={fav.image}
+                  delay={0.3 + index * 0.05}
                   onClick={() => router.push("/food")}
-                >
-                  <Card className="bg-white border border-gray-100 hover:shadow-md transition-all cursor-pointer overflow-hidden">
-                    <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center text-5xl">
-                      {fav.image}
-                    </div>
-                    <div className="p-3">
-                      <div className="flex items-start justify-between mb-1">
-                        <h3 className="font-semibold text-sm text-gray-900">{fav.name}</h3>
-                        <div className="flex items-center gap-1">
-                          <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                          <span className="text-xs font-semibold text-gray-700">{fav.rating}</span>
-                        </div>
-                      </div>
-                      <p className="text-xs text-gray-500 mb-2">{fav.category}</p>
-                      <div className="flex items-center gap-1 text-gray-600">
-                        <Clock className="w-3 h-3" />
-                        <span className="text-xs">{fav.time}</span>
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
+                />
               ))}
             </div>
           </div>
 
           {/* CTA Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mb-6"
-          >
-            <Card className="bg-gradient-to-r from-indigo-600 to-purple-600 border-none text-white overflow-hidden relative">
-              <div className="p-6 relative z-10">
+          <div className="mb-6 animate-fade-in" style={{ animationDelay: '0.5s' }}>
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white overflow-hidden relative shadow-lg">
+              <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-2">
                   <Sparkles className="w-5 h-5" />
-                  <Badge className="bg-white/20 backdrop-blur-sm text-white border-white/30">
+                  <span className="text-xs font-semibold bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
                     Novidade
-                  </Badge>
+                  </span>
                 </div>
                 <h3 className="text-xl font-bold mb-2">Seja um parceiro</h3>
                 <p className="text-sm text-white/90 mb-4">
@@ -357,8 +268,8 @@ export default function Home() {
               </div>
               <div className="absolute -right-8 -top-8 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
               <div className="absolute -left-8 -bottom-8 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
-            </Card>
-          </motion.div>
+            </div>
+          </div>
         </main>
 
         {/* Bottom Navigation */}
