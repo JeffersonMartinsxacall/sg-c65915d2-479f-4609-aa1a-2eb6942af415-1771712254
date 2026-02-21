@@ -591,7 +591,7 @@ export const categoryService = {
 
 export const reviewService = {
   // Buscar reviews do produto
-  async getProductReviews(productId: string) {
+  async getProductReviews(productId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("product_reviews")
       .select(`
@@ -613,7 +613,7 @@ export const reviewService = {
     rating: number;
     comment?: string;
     images?: string[];
-  }) {
+  }): Promise<any> {
     const { data: review, error } = await supabase
       .from("product_reviews")
       .insert({

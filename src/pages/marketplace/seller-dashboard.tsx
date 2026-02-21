@@ -25,7 +25,9 @@ import {
   CheckCircle,
   AlertCircle,
   BarChart,
-  Users
+  Users,
+  Shield,
+  Star
 } from "lucide-react";
 
 export default function SellerDashboard() {
