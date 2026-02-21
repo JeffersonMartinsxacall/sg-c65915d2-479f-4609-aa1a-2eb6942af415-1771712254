@@ -518,9 +518,9 @@ export const payoutAccountService = {
         .eq("user_id", data.userId);
     }
 
-    // Cast 'as any' na tabela para evitar erro de tipagem profunda
-    const { data: account, error } = await (supabase
-      .from("payout_accounts") as any)
+    // Cast (supabase as any) para evitar erro TS2589 (excessively deep)
+    const { data: account, error } = await (supabase as any)
+      .from("payout_accounts")
       .insert({
         user_id: data.userId,
         account_type: data.accountType,
@@ -590,9 +590,9 @@ export const payoutService = {
     }
 
     // Criar solicitação de payout
-    // Cast 'as any' na tabela para evitar erro de tipagem profunda
-    const { data: payout, error } = await (supabase
-      .from("payouts") as any)
+    // Cast (supabase as any) para evitar erro TS2589 (excessively deep)
+    const { data: payout, error } = await (supabase as any)
+      .from("payouts")
       .insert({
         user_id: data.userId,
         payout_account_id: data.accountId,
