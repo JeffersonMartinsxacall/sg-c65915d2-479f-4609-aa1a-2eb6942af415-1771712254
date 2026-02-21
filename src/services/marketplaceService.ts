@@ -589,19 +589,18 @@ export const reviewService = {
   // Buscar reviews do produto
   async getProductReviews(productId: string): Promise<any[]> {
     try {
-      // Usando any para quebrar a recursividade de tipos do Supabase
-      const result = await supabase
+      const { data, error } = await (supabase
         .from("product_reviews")
         .select(`
           *,
-          profiles:user_id(full_name, avatar_url)
-        `)
+          profiles:customer_id(full_name, avatar_url)
+        `) as any)
         .eq("product_id", productId)
-        .eq("status", "approved")
+        .eq("is_approved", true)
         .order("created_at", { ascending: false });
 
-      if (result.error) throw result.error;
-      return result.data as any[] || [];
+      if (error) throw error;
+      return data || [];
     } catch (error) {
       console.error("Error fetching product reviews:", error);
       throw error;
@@ -617,21 +616,21 @@ export const reviewService = {
     images?: string[];
   }): Promise<any> {
     try {
-      const result = await supabase
+      const { data: review, error } = await (supabase
         .from("product_reviews")
         .insert({
-          user_id: data.userId,
+          customer_id: data.userId,
           product_id: data.productId,
           rating: data.rating,
           comment: data.comment,
           images: data.images,
-          status: "pending"
-        } as any)
+          is_approved: false // Reviews precisam de aprovação por padrão
+        }) as any)
         .select()
         .single();
 
-      if (result.error) throw result.error;
-      return result.data;
+      if (error) throw error;
+      return review;
     } catch (error) {
       console.error("Error creating review:", error);
       throw error;
