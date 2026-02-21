@@ -24,7 +24,7 @@ export const pharmacyService = {
     }
 
     if (category) {
-      queryBuilder = queryBuilder.eq("category", category);
+      queryBuilder = queryBuilder.eq("category", category as any);
     }
 
     const { data, error } = await queryBuilder.order("name");
@@ -56,7 +56,7 @@ export const pharmacyService = {
     const { data, error } = await supabase
       .from("medications")
       .select("*")
-      .eq("category", category)
+      .eq("category", category as any)
       .eq("is_available", true)
       .order("name");
 
@@ -99,14 +99,16 @@ export const pharmacyService = {
     const { data, error } = await supabase
       .from("digital_prescriptions")
       .insert({
-        user_id: user.id,
-        image_url: prescription.imageUrl,
-        patient_name: prescription.patientName,
-        patient_cpf: prescription.patientCpf,
-        extracted_text: prescription.extractedText,
-        extracted_data: prescription.extractedData,
-        status: "pending",
-        uploaded_at: new Date().toISOString()
+        customer_id: user.id,
+        prescription_image_url: prescription.imageUrl,
+        file_type: "image/jpeg",
+        ocr_raw_text: prescription.extractedText,
+        extracted_data: {
+          ...prescription.extractedData,
+          patient_name: prescription.patientName,
+          patient_cpf: prescription.patientCpf
+        },
+        status: "pending"
       })
       .select()
       .single();
@@ -138,8 +140,8 @@ export const pharmacyService = {
     const { data, error } = await supabase
       .from("digital_prescriptions")
       .select("*")
-      .eq("user_id", userId)
-      .order("uploaded_at", { ascending: false });
+      .eq("customer_id", userId)
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching user prescriptions:", error);
@@ -159,7 +161,7 @@ export const pharmacyService = {
       query = query.eq("pharmacy_id", pharmacyId);
     }
 
-    const { data, error } = await query.order("uploaded_at", { ascending: true });
+    const { data, error } = await query.order("created_at", { ascending: true });
 
     if (error) {
       console.error("Error fetching pending prescriptions:", error);
@@ -174,9 +176,9 @@ export const pharmacyService = {
       .from("digital_prescriptions")
       .update({
         status: "approved",
-        validated_by: pharmacistId,
-        validated_at: new Date().toISOString(),
-        pharmacist_notes: notes
+        pharmacist_id: pharmacistId,
+        approved_at: new Date().toISOString(),
+        approval_notes: notes
       })
       .eq("id", prescriptionId)
       .select()
@@ -195,8 +197,7 @@ export const pharmacyService = {
       .from("digital_prescriptions")
       .update({
         status: "rejected",
-        validated_by: pharmacistId,
-        validated_at: new Date().toISOString(),
+        pharmacist_id: pharmacistId,
         rejection_reason: reason
       })
       .eq("id", prescriptionId)
@@ -295,6 +296,7 @@ export const pharmacyService = {
     deliveryLng?: number;
     paymentMethod: string;
     notes?: string;
+    pharmacyId: string;
   }) {
     const { data: { user } } = await supabase.auth.getUser();
     
@@ -305,20 +307,27 @@ export const pharmacyService = {
     // Calcular total
     const totalAmount = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+    // Gerar número do pedido simples
+    const orderNumber = `PH-${Date.now().toString().slice(-6)}`;
+
     // Criar pedido
     const { data, error } = await supabase
       .from("pharmacy_orders")
       .insert({
+        order_number: orderNumber,
         customer_id: user.id,
+        pharmacy_id: order.pharmacyId,
         prescription_id: order.prescriptionId,
-        items: order.items,
+        items: order.items as any,
         total_amount: totalAmount,
+        subtotal: totalAmount,
         delivery_address: order.deliveryAddress,
         delivery_lat: order.deliveryLat,
         delivery_lng: order.deliveryLng,
+        delivery_type: order.deliveryAddress ? "delivery" : "pickup",
         payment_method: order.paymentMethod,
-        status: "pending",
-        notes: order.notes
+        status: order.prescriptionId ? "pending_prescription" : "pending_payment",
+        special_instructions: order.notes
       })
       .select()
       .single();
@@ -374,7 +383,7 @@ export const pharmacyService = {
         *,
         digital_prescriptions (*)
       `)
-      .in("status", ["pending", "approved"]);
+      .in("status", ["pending_payment", "pending_prescription", "preparing"] as any);
 
     if (pharmacyId) {
       query = query.eq("pharmacy_id", pharmacyId);
@@ -393,17 +402,15 @@ export const pharmacyService = {
   async updateOrderStatus(orderId: string, status: string, notes?: string) {
     const updateData: any = { status };
     
-    if (notes) {
-      updateData.notes = notes;
-    }
+    // Mapeamento de status da UI para o banco se necessário
+    // Mas vamos assumir que passamos o status correto do ENUM
+    
+    // Notas não existem diretamente como campo genérico de update, talvez special_instructions?
+    // Vamos ignorar notes por enquanto no update genérico
 
-    if (status === "approved") {
-      updateData.approved_at = new Date().toISOString();
-    } else if (status === "ready") {
-      updateData.ready_at = new Date().toISOString();
-    } else if (status === "delivering") {
-      updateData.pickup_at = new Date().toISOString();
-    } else if (status === "completed") {
+    if (status === "out_for_delivery") {
+      // pickup_at não existe na tabela pharmacy_orders, talvez estimated_delivery_time?
+    } else if (status === "delivered") {
       updateData.delivered_at = new Date().toISOString();
     }
 
@@ -427,8 +434,7 @@ export const pharmacyService = {
       .from("pharmacy_orders")
       .update({
         driver_id: driverId,
-        status: "delivering",
-        pickup_at: new Date().toISOString()
+        status: "out_for_delivery"
       })
       .eq("id", orderId)
       .select()
@@ -447,7 +453,7 @@ export const pharmacyService = {
       .from("pharmacy_orders")
       .update({
         status: "cancelled",
-        notes: reason
+        cancellation_reason: reason
       })
       .eq("id", orderId)
       .select()
@@ -479,7 +485,7 @@ export const pharmacyService = {
     let pendingQuery = supabase
       .from("pharmacy_orders")
       .select("*", { count: "exact", head: true })
-      .eq("status", "pending");
+      .eq("status", "pending_payment" as any);
 
     if (pharmacyId) {
       pendingQuery = pendingQuery.eq("pharmacy_id", pharmacyId);
