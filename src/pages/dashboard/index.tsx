@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { userService } from "@/services/userService";
 import { cityService } from "@/services/cityService";
 import { orderService } from "@/services/orderService";
-import { Users, ShoppingBag, DollarSign, Activity, Wallet, Car, Package, Pill, Wrench, Home, Heart, Clock } from "lucide-react";
+import { Users, ShoppingBag, DollarSign, Activity, Wallet, Car, Package, Pill, Wrench, Home, Heart, Clock, ChevronRight } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import Link from "next/link";
 
@@ -181,6 +181,38 @@ export default function Dashboard() {
                   <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🔑 Aluguel</span>
                   <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🏖️ Diária</span>
                   <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">🐕 Pet-Friendly</span>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/services">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-purple-500">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold text-gray-800">Serviços</h3>
+                  <div className="p-3 bg-purple-100 rounded-full">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="text-purple-600"
+                    >
+                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                    </svg>
+                  </div>
+                </div>
+                <p className="text-gray-600 mb-4">
+                  Contrate profissionais ou ofereça seus serviços.
+                </p>
+                <div className="text-sm font-medium text-purple-600 flex items-center">
+                  Acessar Módulo <ChevronRight className="h-4 w-4 ml-1" />
                 </div>
               </CardContent>
             </Card>

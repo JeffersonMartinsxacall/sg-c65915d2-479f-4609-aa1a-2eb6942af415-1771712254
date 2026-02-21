@@ -3513,6 +3513,320 @@ export type Database = {
           },
         ]
       }
+      vehicle_comparisons: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string | null
+          user_id: string | null
+          vehicle_ids: string[]
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          user_id?: string | null
+          vehicle_ids: string[]
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          user_id?: string | null
+          vehicle_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_comparisons_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_offers: {
+        Row: {
+          buyer_id: string | null
+          counter_price: number | null
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          message: string | null
+          offered_price: number
+          responded_at: string | null
+          seller_id: string | null
+          seller_response: string | null
+          status: string | null
+          updated_at: string | null
+          vehicle_id: string | null
+        }
+        Insert: {
+          buyer_id?: string | null
+          counter_price?: number | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          message?: string | null
+          offered_price: number
+          responded_at?: string | null
+          seller_id?: string | null
+          seller_response?: string | null
+          status?: string | null
+          updated_at?: string | null
+          vehicle_id?: string | null
+        }
+        Update: {
+          buyer_id?: string | null
+          counter_price?: number | null
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          message?: string | null
+          offered_price?: number
+          responded_at?: string | null
+          seller_id?: string | null
+          seller_response?: string | null
+          status?: string | null
+          updated_at?: string | null
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_offers_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_offers_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_offers_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_rentals: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          confirmed_at: string | null
+          contract_url: string | null
+          created_at: string | null
+          daily_rate: number
+          damage_report: string | null
+          delivery_fee: number | null
+          deposit_amount: number | null
+          deposit_paid: boolean | null
+          deposit_returned: boolean | null
+          end_date: string
+          extra_km_fee: number | null
+          final_km: number | null
+          id: string
+          initial_km: number | null
+          insurance_fee: number | null
+          km_limit_per_day: number | null
+          owner_id: string | null
+          payment_id: string | null
+          payment_method: string | null
+          payment_status: string | null
+          pickup_datetime: string | null
+          pickup_location: string | null
+          pickup_photos: string[] | null
+          renter_id: string | null
+          return_datetime: string | null
+          return_location: string | null
+          return_photos: string[] | null
+          start_date: string
+          status: string | null
+          subtotal: number
+          total_amount: number
+          total_days: number
+          updated_at: string | null
+          vehicle_id: string | null
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          contract_url?: string | null
+          created_at?: string | null
+          daily_rate: number
+          damage_report?: string | null
+          delivery_fee?: number | null
+          deposit_amount?: number | null
+          deposit_paid?: boolean | null
+          deposit_returned?: boolean | null
+          end_date: string
+          extra_km_fee?: number | null
+          final_km?: number | null
+          id?: string
+          initial_km?: number | null
+          insurance_fee?: number | null
+          km_limit_per_day?: number | null
+          owner_id?: string | null
+          payment_id?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_datetime?: string | null
+          pickup_location?: string | null
+          pickup_photos?: string[] | null
+          renter_id?: string | null
+          return_datetime?: string | null
+          return_location?: string | null
+          return_photos?: string[] | null
+          start_date: string
+          status?: string | null
+          subtotal: number
+          total_amount: number
+          total_days: number
+          updated_at?: string | null
+          vehicle_id?: string | null
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          confirmed_at?: string | null
+          contract_url?: string | null
+          created_at?: string | null
+          daily_rate?: number
+          damage_report?: string | null
+          delivery_fee?: number | null
+          deposit_amount?: number | null
+          deposit_paid?: boolean | null
+          deposit_returned?: boolean | null
+          end_date?: string
+          extra_km_fee?: number | null
+          final_km?: number | null
+          id?: string
+          initial_km?: number | null
+          insurance_fee?: number | null
+          km_limit_per_day?: number | null
+          owner_id?: string | null
+          payment_id?: string | null
+          payment_method?: string | null
+          payment_status?: string | null
+          pickup_datetime?: string | null
+          pickup_location?: string | null
+          pickup_photos?: string[] | null
+          renter_id?: string | null
+          return_datetime?: string | null
+          return_location?: string | null
+          return_photos?: string[] | null
+          start_date?: string
+          status?: string | null
+          subtotal?: number
+          total_amount?: number
+          total_days?: number
+          updated_at?: string | null
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_rentals_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_rentals_renter_id_fkey"
+            columns: ["renter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_rentals_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_test_drives: {
+        Row: {
+          completed_at: string | null
+          confirmed_at: string | null
+          created_at: string | null
+          duration_minutes: number | null
+          id: string
+          notes: string | null
+          pickup_location: string | null
+          scheduled_datetime: string
+          seller_id: string | null
+          seller_notes: string | null
+          status: string | null
+          updated_at: string | null
+          user_id: string | null
+          vehicle_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          pickup_location?: string | null
+          scheduled_datetime: string
+          seller_id?: string | null
+          seller_notes?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          vehicle_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          confirmed_at?: string | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          id?: string
+          notes?: string | null
+          pickup_location?: string | null
+          scheduled_datetime?: string
+          seller_id?: string | null
+          seller_notes?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_test_drives_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_test_drives_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_test_drives_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           brand: string

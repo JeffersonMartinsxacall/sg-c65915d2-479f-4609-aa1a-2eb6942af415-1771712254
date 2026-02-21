@@ -134,6 +134,24 @@ export const serviceProviders = {
     return provider;
   },
 
+  async getProviderStats(providerId: string) {
+    try {
+      // Obter contagem de agendamentos
+      const { count: scheduledBookings } = await supabase
+        .from("service_bookings")
+        .select("*", { count: "exact", head: true })
+        .eq("provider_id", providerId)
+        .eq("status", "pending");
+      
+      return {
+        scheduledBookings: scheduledBookings || 0
+      };
+    } catch (error) {
+      console.error("Error fetching provider stats:", error);
+      return { scheduledBookings: 0 };
+    }
+  },
+
   // Buscar prestador por ID
   async getProvider(providerId: string): Promise<ServiceProvider | null> {
     const { data, error } = await supabase
