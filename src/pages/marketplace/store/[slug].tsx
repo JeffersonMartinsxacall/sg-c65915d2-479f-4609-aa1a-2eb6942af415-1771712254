@@ -130,10 +130,13 @@ export default function StorePage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-center gap-2 mb-2">
+                <div className="flex flex-col items-center justify-center gap-2 mb-2">
                   <h1 className="text-2xl font-bold">{store.name}</h1>
                   {store.is_verified && (
-                    <CheckCircle className="w-5 h-5 text-blue-500" />
+                    <Badge variant="secondary" className="gap-1 bg-blue-100 text-blue-700 hover:bg-blue-200">
+                      <Shield className="w-3 h-3" />
+                      Loja Verificada
+                    </Badge>
                   )}
                 </div>
 

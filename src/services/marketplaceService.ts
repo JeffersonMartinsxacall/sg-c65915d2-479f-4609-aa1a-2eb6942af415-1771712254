@@ -42,15 +42,12 @@ export const storeService = {
         phone: data.phone,
         email: data.email,
         address: data.address,
-        // Campos que existem na tabela stores segundo o schema
         business_type: data.businessType || "individual",
         cpf_cnpj: data.cpfCnpj,
         is_active: true,
         verification_status: "pending",
-        // Cidade precisa ser resolvida para ID se possível, ou usar o texto se a coluna permitir
-        // O schema diz que stores tem city_id (uuid), então precisamos do ID da cidade
-        city_id: data.city // Assumindo que data.city é o UUID da cidade
-      } as any) // Usando as any para evitar erros de tipagem estritos se houver divergência
+        city_id: data.city
+      } as any)
       .select()
       .single();
 
@@ -243,7 +240,7 @@ export const productService = {
         cost_price: data.cost,
         sku: data.sku,
         barcode: data.barcode,
-        stock: data.stock, // Tabela products usa 'stock'
+        stock: data.stock,
         min_stock_alert: data.minStock,
         weight_kg: data.weight,
         images: data.images || [],
@@ -251,7 +248,6 @@ export const productService = {
         has_warranty: data.hasWarranty,
         warranty_months: data.warrantyMonths,
         is_available: true,
-        // Service Type é obrigatório e enum
         service_type: 'ecommerce' 
       } as any)
       .select()
