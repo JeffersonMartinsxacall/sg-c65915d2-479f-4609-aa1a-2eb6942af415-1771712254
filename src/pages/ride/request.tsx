@@ -572,7 +572,7 @@ export default function RequestRide() {
                         <Card className="bg-green-50 border-green-200">
                           <CardHeader>
                             <CardTitle className="flex items-center gap-2">
-                              <Wheelchair className="w-6 h-6" />
+                              <Accessibility className="w-6 h-6" />
                               Acessibilidade
                             </CardTitle>
                           </CardHeader>
