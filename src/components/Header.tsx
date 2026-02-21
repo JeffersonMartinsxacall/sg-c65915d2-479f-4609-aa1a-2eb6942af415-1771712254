@@ -23,9 +23,17 @@ interface HeaderProps {
   user?: any;
   currentCity?: string;
   onCityChange?: () => void;
+  onLoginClick?: () => void;
+  onCitySelect?: () => void;
 }
 
-export function Header({ user, currentCity = "São Paulo, SP", onCityChange }: HeaderProps) {
+export function Header({ 
+  user, 
+  currentCity = "São Paulo, SP", 
+  onCityChange,
+  onLoginClick,
+  onCitySelect
+}: HeaderProps) {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
