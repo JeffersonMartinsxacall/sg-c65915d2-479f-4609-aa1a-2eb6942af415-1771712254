@@ -509,7 +509,7 @@ export const payoutAccountService = {
     pixKeyType?: "cpf" | "cnpj" | "email" | "phone" | "random";
     email?: string;
     isDefault?: boolean;
-  }): Promise<PayoutAccount> {
+  }): Promise<any> {
     // Se marcar como padrão, desmarcar outras
     if (data.isDefault) {
       await supabase
@@ -518,7 +518,7 @@ export const payoutAccountService = {
         .eq("user_id", data.userId);
     }
 
-    // Cast (supabase as any) para evitar erro TS2589 (excessively deep)
+    // Cast completo para evitar erro TS2589
     const { data: account, error } = await (supabase as any)
       .from("payout_accounts")
       .insert({
@@ -582,7 +582,7 @@ export const payoutService = {
     accountId: string;
     amount: number;
     description?: string;
-  }): Promise<Payout> {
+  }): Promise<any> {
     // Verificar saldo disponível na carteira
     const balance = await walletService.getBalance(data.userId);
     if (balance < data.amount) {
@@ -590,14 +590,14 @@ export const payoutService = {
     }
 
     // Criar solicitação de payout
-    // Cast (supabase as any) para evitar erro TS2589 (excessively deep)
+    // Cast completo para evitar erro TS2589
     const { data: payout, error } = await (supabase as any)
       .from("payouts")
       .insert({
         user_id: data.userId,
         payout_account_id: data.accountId,
         amount: data.amount,
-        net_amount: data.amount, // Sem taxa por enquanto
+        net_amount: data.amount,
         status: "pending",
         description: data.description || "Saque solicitado",
       })
