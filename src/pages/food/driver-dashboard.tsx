@@ -131,7 +131,7 @@ export default function DriverDashboard() {
     try {
       // Buscar pedidos prontos para entrega (status = "ready" e sem entregador)
       const ordersData = await foodService.getAvailableDeliveries() as any;
-      const rawOrders: any[] = Array.isArray(ordersData) ? ordersData : [];
+      const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
       const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
         ...order,
         items: Array.isArray(order.items) ? order.items : [],
@@ -161,7 +161,7 @@ export default function DriverDashboard() {
 
       if (error) throw error;
 
-      const rawOrders: any[] = data as any[] || [];
+      const rawOrders: any[] = (data as any[] || []) as any[];
       const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
         ...order,
         items: Array.isArray(order.items) ? order.items : [],

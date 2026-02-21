@@ -192,7 +192,7 @@ export default function RestaurantDashboard() {
     try {
       const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any;
       // Conversão forçada de tipos para compatibilidade com Json
-      const rawOrders: any[] = Array.isArray(ordersData) ? ordersData : [];
+      const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
       const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
         ...order,
         items: Array.isArray(order.items) ? order.items : [],
@@ -210,7 +210,7 @@ export default function RestaurantDashboard() {
     try {
       const itemsData: any = await foodService.getMenuItems(restaurant.id);
       // Garantir que todos os campos obrigatórios estejam presentes
-      const rawItems: any[] = Array.isArray(itemsData) ? itemsData : [];
+      const rawItems: any[] = (Array.isArray(itemsData) ? itemsData : []) as any[];
       const typedItems: MenuItem[] = rawItems.map((item: any) => ({
         id: item.id,
         name: item.name,
