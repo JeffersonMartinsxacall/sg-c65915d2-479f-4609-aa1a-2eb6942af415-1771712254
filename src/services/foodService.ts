@@ -539,4 +539,52 @@ export const foodService = {
       return false;
     }
   },
+
+  async createMenuItem(item: any) {
+    const { data, error } = await supabase
+      .from("menu_items")
+      .insert(item)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateMenuItem(id: string, updates: any) {
+    const { data, error } = await supabase
+      .from("menu_items")
+      .update(updates)
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async deleteMenuItem(id: string) {
+    const { error } = await supabase
+      .from("menu_items")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+    return true;
+  },
+
+  async assignDeliveryDriver(orderId: string, driverId: string) {
+    const { data, error } = await supabase
+      .from("food_orders")
+      .update({ 
+        delivery_driver_id: driverId,
+        status: 'picked_up' // Assume status change immediately or handle separately
+      })
+      .eq("id", orderId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
 };

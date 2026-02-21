@@ -36,13 +36,13 @@ type FoodOrder = {
   created_at: string;
   restaurants?: {
     name: string;
-    address?: string;
-    phone?: string;
-  };
+    address?: string | null;
+    phone?: string | null;
+  } | null;
   profiles?: {
-    full_name?: string;
-    phone?: string;
-  };
+    full_name?: string | null;
+    phone?: string | null;
+  } | null;
 };
 
 type Stats = {
@@ -130,8 +130,14 @@ export default function DriverDashboard() {
   async function loadAvailableOrders() {
     try {
       // Buscar pedidos prontos para entrega (status = "ready" e sem entregador)
-      const orders = await foodService.getAvailableDeliveries();
-      setAvailableOrders(orders);
+      const ordersData = await foodService.getAvailableDeliveries() as any[];
+      const typedOrders: FoodOrder[] = ordersData.map((order: any) => ({
+        ...order,
+        items: Array.isArray(order.items) ? order.items : [],
+        restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
+        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+      }));
+      setAvailableOrders(typedOrders);
     } catch (error) {
       console.error("Error loading available orders:", error);
     }
@@ -154,7 +160,14 @@ export default function DriverDashboard() {
 
       if (error) throw error;
 
-      setMyDeliveries(data || []);
+      const typedOrders: FoodOrder[] = (data as any[] || []).map((order: any) => ({
+        ...order,
+        items: Array.isArray(order.items) ? order.items : [],
+        restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
+        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+      }));
+
+      setMyDeliveries(typedOrders);
     } catch (error) {
       console.error("Error loading my deliveries:", error);
     }

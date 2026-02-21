@@ -53,20 +53,20 @@ type FoodOrder = {
   status: string;
   created_at: string;
   profiles?: {
-    full_name?: string;
-  };
+    full_name?: string | null;
+  } | null;
 };
 
 type MenuItem = {
   id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   price: number;
-  image_url?: string;
+  image_url?: string | null;
   is_available: boolean;
   is_featured: boolean;
-  category_id?: string;
-  preparation_time?: number;
+  category_id?: string | null;
+  preparation_time?: number | null;
 };
 
 type MenuCategory = {
@@ -190,8 +190,14 @@ export default function RestaurantDashboard() {
     if (!restaurant) return;
 
     try {
-      const orders = await foodService.getRestaurantOrders(restaurant.id);
-      setOrders(orders);
+      const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any[];
+      // Conversão forçada de tipos para compatibilidade com Json
+      const typedOrders: FoodOrder[] = ordersData.map((order: any) => ({
+        ...order,
+        items: Array.isArray(order.items) ? order.items : [],
+        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+      }));
+      setOrders(typedOrders);
     } catch (error) {
       console.error("Error loading orders:", error);
     }
@@ -201,8 +207,20 @@ export default function RestaurantDashboard() {
     if (!restaurant) return;
 
     try {
-      const items = await foodService.getMenuItems(restaurant.id);
-      setMenuItems(items);
+      const itemsData = await foodService.getMenuItems(restaurant.id) as any[];
+      // Garantir que todos os campos obrigatórios estejam presentes
+      const typedItems: MenuItem[] = itemsData.map((item: any) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        image_url: item.image_url,
+        is_available: item.is_available ?? true,
+        is_featured: item.is_featured ?? false,
+        category_id: item.category_id,
+        preparation_time: item.preparation_time
+      }));
+      setMenuItems(typedItems);
     } catch (error) {
       console.error("Error loading menu items:", error);
     }
