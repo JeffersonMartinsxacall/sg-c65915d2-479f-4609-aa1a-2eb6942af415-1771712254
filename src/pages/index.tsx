@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SEO } from "@/components/SEO";
 import { Header } from "@/components/Header";
 import { ServiceCard } from "@/components/ServiceCard";
 import { CitySelector } from "@/components/CitySelector";
 import { AuthDialog } from "@/components/AuthDialog";
 import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
 import {
   Car,
   Bike,
@@ -16,7 +17,11 @@ import {
   Wrench,
   Home as HomeIcon,
   KeyRound,
-  Sparkles
+  Sparkles,
+  MapPin,
+  Zap,
+  Heart,
+  TrendingUp
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { useRouter } from "next/router";
@@ -28,163 +33,213 @@ export default function Home() {
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
   const [showCitySelector, setShowCitySelector] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const services = [
     {
       icon: Car,
-      title: "Corridas de Carro",
-      description: "Viagens rápidas e confortáveis",
-      color: "bg-gradient-to-br from-blue-500 to-blue-600",
+      title: "GoCar",
+      description: "Corridas confortáveis",
+      color: "from-blue-400 to-blue-600",
       slug: "ride-car"
     },
     {
       icon: Bike,
-      title: "Corridas de Moto",
-      description: "Economia e agilidade no trânsito",
-      color: "bg-gradient-to-br from-orange-500 to-orange-600",
+      title: "GoBike",
+      description: "Rápido no trânsito",
+      color: "from-orange-400 to-orange-600",
       slug: "ride-bike"
     },
     {
       icon: UtensilsCrossed,
-      title: "Food Delivery",
-      description: "Seus restaurantes favoritos",
-      color: "bg-gradient-to-br from-red-500 to-pink-600",
+      title: "GoFood",
+      description: "Delivery de comida",
+      color: "from-red-400 to-rose-600",
       slug: "food"
     },
     {
       icon: ShoppingBag,
-      title: "E-commerce",
-      description: "Compre online com entrega rápida",
-      color: "bg-gradient-to-br from-purple-500 to-purple-600",
+      title: "GoShop",
+      description: "Compras online",
+      color: "from-purple-400 to-purple-600",
       slug: "ecommerce"
     },
     {
       icon: Package,
-      title: "Envio de Encomendas",
-      description: "Entregas rápidas e seguras",
-      color: "bg-gradient-to-br from-amber-500 to-amber-600",
+      title: "GoSend",
+      description: "Envie encomendas",
+      color: "from-amber-400 to-amber-600",
       slug: "parcels"
     },
     {
       icon: ShoppingCart,
-      title: "Supermercado",
-      description: "Suas compras entregues em casa",
-      color: "bg-gradient-to-br from-green-500 to-green-600",
+      title: "GoMart",
+      description: "Supermercado",
+      color: "from-green-400 to-green-600",
       slug: "grocery"
     },
     {
       icon: Pill,
-      title: "Farmácia",
-      description: "Medicamentos com receita ou não",
-      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
+      title: "GoMed",
+      description: "Farmácia 24h",
+      color: "from-cyan-400 to-cyan-600",
       slug: "pharmacy"
     },
     {
       icon: Wrench,
-      title: "Serviços On-demand",
-      description: "Profissionais quando você precisar",
-      color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
+      title: "GoServices",
+      description: "Profissionais",
+      color: "from-indigo-400 to-indigo-600",
       slug: "services"
     },
     {
       icon: HomeIcon,
-      title: "Imóveis - Venda",
-      description: "Encontre sua casa dos sonhos",
-      color: "bg-gradient-to-br from-teal-500 to-teal-600",
+      title: "GoHome",
+      description: "Comprar imóvel",
+      color: "from-teal-400 to-teal-600",
       slug: "real-estate-buy"
     },
     {
       icon: KeyRound,
-      title: "Imóveis - Aluguel",
-      description: "Alugue o lugar perfeito",
-      color: "bg-gradient-to-br from-emerald-500 to-emerald-600",
+      title: "GoRent",
+      description: "Alugar imóvel",
+      color: "from-emerald-400 to-emerald-600",
       slug: "real-estate-rent"
     },
     {
       icon: Car,
-      title: "Veículos - Venda",
-      description: "Compre e venda carros",
-      color: "bg-gradient-to-br from-slate-500 to-slate-600",
+      title: "GoCars",
+      description: "Comprar carro",
+      color: "from-slate-400 to-slate-600",
       slug: "cars-buy"
     },
     {
       icon: Car,
-      title: "Veículos - Aluguel",
-      description: "Alugue veículos por período",
-      color: "bg-gradient-to-br from-zinc-500 to-zinc-600",
+      title: "GoRide",
+      description: "Alugar carro",
+      color: "from-zinc-400 to-zinc-600",
       slug: "cars-rent"
     }
   ];
 
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.05
+      }
+    }
+  };
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 }
+  };
+
+  if (!mounted) return null;
+
   return (
     <>
       <SEO
-        title="GoCity - Super App com Tudo que Você Precisa"
+        title="GoCity - Tudo em Um Só App"
         description="Corridas, delivery, compras, serviços e muito mais em um único aplicativo"
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
         <Header
           onLoginClick={() => setShowAuth(true)}
           onCitySelect={() => setShowCitySelector(true)}
         />
 
-        <main className="container py-12">
-          {/* Hero Section */}
-          <section className="text-center mb-16 space-y-6">
-            <div className="inline-block">
-              <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-100 to-teal-100 px-4 py-2 rounded-full mb-4">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
-                <span className="text-sm font-semibold text-emerald-900">Tudo em um só lugar</span>
+        <main className="container max-w-6xl pb-24 pt-6 px-4">
+          {/* Location Banner */}
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6"
+          >
+            <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-3xl p-6 text-white shadow-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <MapPin className="w-5 h-5" />
+                    <span className="text-sm font-medium opacity-90">Você está em</span>
+                  </div>
+                  <h2 className="text-2xl font-bold">
+                    {selectedCity ? selectedCity.name : "Selecione sua cidade"}
+                  </h2>
+                </div>
+                <Button
+                  onClick={() => setShowCitySelector(true)}
+                  className="bg-white/20 hover:bg-white/30 backdrop-blur-sm border-0 rounded-2xl px-6"
+                >
+                  Alterar
+                </Button>
               </div>
             </div>
+          </motion.div>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight">
-              <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-                Super App
-              </span>
-              <br />
-              <span className="text-slate-900">para sua cidade</span>
-            </h1>
-
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Transporte, alimentação, compras, serviços e muito mais.
-              <br />
-              Tudo que você precisa em um único aplicativo.
-            </p>
-
-            {selectedCity && (
-              <div className="inline-flex items-center gap-2 bg-white border-2 border-emerald-200 px-6 py-3 rounded-full shadow-sm">
-                <span className="text-sm text-slate-600">Você está em</span>
-                <span className="font-bold text-emerald-600">{selectedCity.name}</span>
+          {/* Quick Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="grid grid-cols-4 gap-3 mb-8"
+          >
+            <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center mb-2 mx-auto">
+                <Zap className="w-6 h-6 text-white" />
               </div>
-            )}
+              <p className="text-xs text-center font-medium text-slate-700">Promoções</p>
+            </div>
+            <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-12 h-12 bg-gradient-to-br from-pink-400 to-rose-500 rounded-xl flex items-center justify-center mb-2 mx-auto">
+                <Heart className="w-6 h-6 text-white" />
+              </div>
+              <p className="text-xs text-center font-medium text-slate-700">Favoritos</p>
+            </div>
+            <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-indigo-500 rounded-xl flex items-center justify-center mb-2 mx-auto">
+                <TrendingUp className="w-6 h-6 text-white" />
+              </div>
+              <p className="text-xs text-center font-medium text-slate-700">Populares</p>
+            </div>
+            <div className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mb-2 mx-auto">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <p className="text-xs text-center font-medium text-slate-700">Novidades</p>
+            </div>
+          </motion.div>
 
-            {!selectedCity && (
-              <Button
-                size="lg"
-                onClick={() => setShowCitySelector(true)}
-                className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-xl transition-all"
-              >
-                Selecionar Minha Cidade
-              </Button>
-            )}
-          </section>
+          {/* Services Section */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="mb-8"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-slate-800">Nossos Serviços</h3>
+            </div>
 
-          {/* Services Grid */}
-          <section>
-            <h2 className="text-3xl font-bold text-center mb-8">
-              Nossos Serviços
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <motion.div
+              variants={container}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-4"
+            >
               {services.map((service, index) => (
-                <ServiceCard
+                <motion.div
                   key={index}
-                  icon={service.icon}
-                  title={service.title}
-                  description={service.description}
-                  color={service.color}
+                  variants={item}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => {
                     if (!selectedCity) {
                       setShowCitySelector(true);
@@ -192,43 +247,91 @@ export default function Home() {
                       router.push(`/services/${service.slug}`);
                     }
                   }}
-                />
+                  className="cursor-pointer"
+                >
+                  <div className="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300">
+                    <div className={`w-16 h-16 bg-gradient-to-br ${service.color} rounded-2xl flex items-center justify-center mb-3 mx-auto shadow-lg`}>
+                      <service.icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-800 text-center mb-1">
+                      {service.title}
+                    </h4>
+                    <p className="text-xs text-slate-500 text-center leading-tight">
+                      {service.description}
+                    </p>
+                  </div>
+                </motion.div>
               ))}
-            </div>
-          </section>
+            </motion.div>
+          </motion.div>
 
-          {/* Features Section */}
-          <section className="mt-24 grid md:grid-cols-3 gap-8">
-            <div className="text-center p-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <Sparkles className="w-8 h-8 text-emerald-600" />
+          {/* Promotional Banner */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.4 }}
+            className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 rounded-3xl p-8 text-white shadow-2xl mb-8"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <div className="inline-block bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold mb-3">
+                  🎉 OFERTA ESPECIAL
+                </div>
+                <h3 className="text-2xl font-black mb-2">
+                  Primeira corrida com 50% OFF
+                </h3>
+                <p className="text-white/90 mb-4">
+                  Use o cupom <span className="font-bold bg-white/20 px-2 py-1 rounded">BEMVINDO</span>
+                </p>
+                <Button className="bg-white text-emerald-600 hover:bg-white/90 rounded-full font-bold shadow-lg">
+                  Usar Agora
+                </Button>
               </div>
-              <h3 className="font-bold text-xl mb-2">Tudo em Um Só Lugar</h3>
-              <p className="text-slate-600">
-                Não precisa de vários apps. Um único super app para todas as suas necessidades.
+              <div className="hidden sm:block">
+                <div className="w-32 h-32 bg-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center">
+                  <Car className="w-16 h-16" />
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Features Grid */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="grid sm:grid-cols-3 gap-6"
+          >
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center mb-4">
+                <Sparkles className="w-7 h-7 text-blue-600" />
+              </div>
+              <h4 className="font-bold text-lg mb-2 text-slate-800">Tudo em Um</h4>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                12 serviços diferentes em um único app para sua comodidade total
               </p>
             </div>
 
-            <div className="text-center p-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <Package className="w-8 h-8 text-blue-600" />
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-2xl flex items-center justify-center mb-4">
+                <Zap className="w-7 h-7 text-emerald-600" />
               </div>
-              <h3 className="font-bold text-xl mb-2">Entrega Rápida</h3>
-              <p className="text-slate-600">
-                Serviços ágeis com rastreamento em tempo real para sua tranquilidade.
+              <h4 className="font-bold text-lg mb-2 text-slate-800">Super Rápido</h4>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                Entregas em minutos com rastreamento em tempo real
               </p>
             </div>
 
-            <div className="text-center p-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <HomeIcon className="w-8 h-8 text-purple-600" />
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl flex items-center justify-center mb-4">
+                <Heart className="w-7 h-7 text-purple-600" />
               </div>
-              <h3 className="font-bold text-xl mb-2">Disponível em Várias Cidades</h3>
-              <p className="text-slate-600">
-                Expandindo para mais cidades. Oportunidades de franquia disponíveis.
+              <h4 className="font-bold text-lg mb-2 text-slate-800">Confiável</h4>
+              <p className="text-slate-600 text-sm leading-relaxed">
+                Avaliações verificadas e suporte 24/7 para você
               </p>
             </div>
-          </section>
+          </motion.div>
         </main>
 
         <CitySelector
