@@ -178,6 +178,7 @@ export const foodService = {
       const { data, error } = await supabase
         .from("food_orders")
         .insert({
+          order_number: `TEMP-${Date.now()}`, // Placeholder, trigger will overwrite
           customer_id: orderData.customerId,
           restaurant_id: orderData.restaurantId,
           delivery_address: orderData.deliveryAddress,
@@ -530,10 +531,7 @@ export const foodService = {
         });
 
       // Incrementar contador
-      await supabase
-        .from("coupons")
-        .update({ usage_count: supabase.raw("usage_count + 1") })
-        .eq("id", coupon.id);
+      await supabase.rpc("increment_coupon_usage", { coupon_id: coupon.id });
 
       return true;
     } catch (error) {
