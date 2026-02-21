@@ -191,11 +191,11 @@ export default function RestaurantDashboard() {
 
     try {
       const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any;
-      // Conversão forçada de tipos para compatibilidade com Json
       const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
-      // @ts-expect-error - Supabase deep type instantiation issue, safely typed at runtime
-      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
-        return {
+      
+      const typedOrders: FoodOrder[] = [];
+      for (const order of rawOrders) {
+        typedOrders.push({
           id: order.id,
           order_number: order.order_number,
           customer_id: order.customer_id,
@@ -208,8 +208,9 @@ export default function RestaurantDashboard() {
           status: order.status,
           created_at: order.created_at,
           profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
-        };
-      });
+        });
+      }
+      
       setOrders(typedOrders);
     } catch (error) {
       console.error("Error loading orders:", error);
