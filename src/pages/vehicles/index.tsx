@@ -90,7 +90,10 @@ export default function VehiclesPage() {
         title="Veículos - Compra, Venda e Aluguel"
         description="Encontre carros, motos e veículos para comprar ou alugar com segurança e garantia"
       />
-      <Header />
+      <Header 
+        onLoginClick={() => router.push("/login")}
+        onCitySelect={() => console.log("City select clicked")}
+      />
 
       <main className="container mx-auto px-4 py-8">
         {/* Hero Section */}

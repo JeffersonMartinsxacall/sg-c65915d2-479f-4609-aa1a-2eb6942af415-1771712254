@@ -610,3 +610,27 @@ export const vehicleRentals = {
     }
   }
 };
+
+// ==========================================
+// EXPORTAÇÃO UNIFICADA
+// ==========================================
+
+export const vehicleService = {
+  fipe: fipeService,
+  brands: {
+    getAll: vehicleData.getBrands,
+    getModels: vehicleData.getModels,
+    getVersions: vehicleData.getVersions
+  },
+  listings: {
+    create: vehicleListings.createListing,
+    search: vehicleListings.searchListings,
+    get: vehicleListings.getListing,
+    getUserListings: vehicleListings.getUserListings
+  },
+  inspections: vehicleInspections,
+  history: vehicleHistoryService,
+  testDrive: testDriveService,
+  offers: vehicleOffers,
+  rentals: vehicleRentals
+};
