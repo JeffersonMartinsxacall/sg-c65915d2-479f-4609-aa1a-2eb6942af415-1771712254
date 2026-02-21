@@ -2,14 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 type City = Database["public"]["Tables"]["cities"]["Row"];
-type CityInsert = Database["public"]["Tables"]["cities"]["Insert"];
-type CityUpdate = Database["public"]["Tables"]["cities"]["Update"];
 
 export const cityService = {
-  async getAllCities() {
+  async getCities(): Promise<City[]> {
     const { data, error } = await supabase
       .from("cities")
-      .select("*, profiles!cities_city_manager_id_fkey(full_name, email, phone)")
+      .select("*")
       .eq("is_active", true)
       .order("name");
 
@@ -21,61 +19,43 @@ export const cityService = {
     return data || [];
   },
 
-  async getCityById(cityId: string): Promise<City | null> {
+  async getDefaultCity(): Promise<City | null> {
     const { data, error } = await supabase
       .from("cities")
       .select("*")
-      .eq("id", cityId)
+      .eq("is_active", true)
+      .limit(1)
       .single();
 
-    if (error) {
-      console.error("Error fetching city:", error);
-      return null;
-    }
-
+    if (error) return null;
     return data;
   },
-
-  async createCity(city: CityInsert): Promise<City | null> {
+  
+  async getCityByName(name: string): Promise<City | null> {
     const { data, error } = await supabase
       .from("cities")
-      .insert(city)
-      .select()
-      .single();
-
-    if (error) {
-      console.error("Error creating city:", error);
-      return null;
-    }
-
+      .select("*")
+      .ilike("name", `%${name}%`)
+      .limit(1)
+      .maybeSingle();
+      
+    if (error) return null;
     return data;
   },
 
-  async updateCity(cityId: string, updates: CityUpdate): Promise<boolean> {
-    const { error } = await supabase
-      .from("cities")
-      .update(updates)
-      .eq("id", cityId);
-
-    if (error) {
-      console.error("Error updating city:", error);
-      return false;
-    }
-
-    return true;
+  // Alias para compatibilidade
+  async getAllCities(): Promise<City[]> {
+    return this.getCities();
   },
 
-  async assignCityManager(cityId: string, managerId: string): Promise<boolean> {
-    const { error } = await supabase
+  async getCityById(id: string): Promise<City | null> {
+    const { data, error } = await supabase
       .from("cities")
-      .update({ city_manager_id: managerId })
-      .eq("id", cityId);
+      .select("*")
+      .eq("id", id)
+      .single();
 
-    if (error) {
-      console.error("Error assigning city manager:", error);
-      return false;
-    }
-
-    return true;
+    if (error) return null;
+    return data;
   }
 };

@@ -13,6 +13,7 @@ import { authService } from "@/services/authService";
 import { MapPicker } from "@/components/MapPicker";
 import { motion } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
+import { cityService } from "@/services/cityService";
 
 type VehicleCategory = Database["public"]["Tables"]["ride_vehicle_categories"]["Row"];
 
@@ -37,6 +38,7 @@ export default function RequestRide() {
   const [distance, setDistance] = useState<number>(0);
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [loadingPrices, setLoadingPrices] = useState(false);
+  const [cityId, setCityId] = useState<string | null>(null);
   
   // Step 3: Confirmação
   const [isCreating, setIsCreating] = useState(false);
@@ -44,7 +46,16 @@ export default function RequestRide() {
   useEffect(() => {
     checkAuth();
     loadCategories();
+    loadDefaultCity();
   }, []);
+
+  async function loadDefaultCity() {
+    // Tenta pegar cidade padrão ou a primeira ativa
+    const city = await cityService.getDefaultCity();
+    if (city) {
+      setCityId(city.id);
+    }
+  }
 
   async function checkAuth() {
     const user = await authService.getCurrentUser();
@@ -135,6 +146,21 @@ export default function RequestRide() {
 
   async function handleConfirmRide() {
     if (!userId || !selectedCategory || !pickupCoords || !dropoffCoords) return;
+    
+    // Fallback se não tiver cidade carregada
+    let currentCityId = cityId;
+    if (!currentCityId) {
+      const city = await cityService.getDefaultCity();
+      if (city) currentCityId = city.id;
+      else {
+        toast({
+          title: "Erro de configuração",
+          description: "Nenhuma cidade disponível para serviço",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
 
     setIsCreating(true);
 
@@ -143,6 +169,7 @@ export default function RequestRide() {
 
       const ride = await rideService.createRide({
         customer_id: userId,
+        city_id: currentCityId, // Adicionado city_id obrigatório
         pickup_address: pickupAddress,
         pickup_latitude: pickupCoords.lat,
         pickup_longitude: pickupCoords.lng,
@@ -161,14 +188,13 @@ export default function RequestRide() {
       }
 
       // Criar transação de pagamento pendente
+      // Removido campo 'type' que não existe no banco
       await paymentService.createTransaction({
         user_id: userId,
         amount: estimatedPrice,
-        type: "payment",
         status: "pending",
         description: `Corrida ${selectedCategory.display_name} - ${distance.toFixed(1)}km`,
         ride_id: ride.id,
-        service_type: "ride",
         payment_method: "cash" // Padrão inicial
       });
 
