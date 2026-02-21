@@ -13,6 +13,7 @@ import { MapPin, Menu, User, LogOut, Settings, LayoutDashboard } from "lucide-re
 import { supabase } from "@/integrations/supabase/client";
 import { userService } from "@/services/userService";
 import type { Database } from "@/integrations/supabase/types";
+import { useRouter } from "next/router";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -22,6 +23,7 @@ interface HeaderProps {
 }
 
 export function Header({ onLoginClick, onCitySelect }: HeaderProps) {
+  const router = useRouter();
   const [user, setUser] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -91,7 +93,7 @@ export function Header({ onLoginClick, onCitySelect }: HeaderProps) {
                 <DropdownMenuSeparator />
                 {(user.role === "admin" || user.role === "city_manager") && (
                   <>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push("/dashboard")}>
                       <LayoutDashboard className="mr-2 h-4 w-4" />
                       Dashboard
                     </DropdownMenuItem>

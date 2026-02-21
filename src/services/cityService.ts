@@ -9,7 +9,7 @@ export const cityService = {
   async getAllCities() {
     const { data, error } = await supabase
       .from("cities")
-      .select("*, profiles!cities_manager_id_fkey(full_name, email, phone)")
+      .select("*, profiles!cities_city_manager_id_fkey(full_name, email, phone)")
       .eq("is_active", true)
       .order("name");
 
