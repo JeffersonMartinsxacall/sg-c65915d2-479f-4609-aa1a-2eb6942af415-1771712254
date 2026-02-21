@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
-import { MapPin, Navigation, Car, Clock, DollarSign, User, Phone } from "lucide-react";
+import { MapPin, Navigation, Car, Clock, DollarSign, Map as MapIcon } from "lucide-react";
 import { userService } from "@/services/userService";
 import { rideService } from "@/services/rideService";
 import { useToast } from "@/hooks/use-toast";
+import { MapPicker } from "@/components/MapPicker";
 import type { Database } from "@/integrations/supabase/types";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -20,20 +22,28 @@ export default function RequestRide() {
   const { toast } = useToast();
   const [user, setUser] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
+  const [useMap, setUseMap] = useState(true);
+
+  // Map mode
+  const [originAddress, setOriginAddress] = useState("");
+  const [originLat, setOriginLat] = useState(0);
+  const [originLng, setOriginLng] = useState(0);
+  const [destinationAddress, setDestinationAddress] = useState("");
+  const [destinationLat, setDestinationLat] = useState(0);
+  const [destinationLng, setDestinationLng] = useState(0);
+  const [distance, setDistance] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [estimatedPrice, setEstimatedPrice] = useState(0);
+
+  // Manual mode
+  const [manualOrigin, setManualOrigin] = useState("");
+  const [manualDestination, setManualDestination] = useState("");
+
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
     checkUser();
   }, []);
-
-  useEffect(() => {
-    if (origin && destination) {
-      calculateEstimatedPrice();
-    }
-  }, [origin, destination]);
 
   async function checkUser() {
     const profile = await userService.getCurrentProfile();
@@ -49,12 +59,22 @@ export default function RequestRide() {
     setUser(profile);
   }
 
-  function calculateEstimatedPrice() {
-    const basePrice = 5;
-    const pricePerKm = 2.5;
-    const estimatedDistance = Math.random() * 10 + 2;
-    const price = basePrice + (estimatedDistance * pricePerKm);
-    setEstimatedPrice(Math.round(price * 100) / 100);
+  function handleOriginSelect(address: string, lat: number, lng: number) {
+    setOriginAddress(address);
+    setOriginLat(lat);
+    setOriginLng(lng);
+  }
+
+  function handleDestinationSelect(address: string, lat: number, lng: number) {
+    setDestinationAddress(address);
+    setDestinationLat(lat);
+    setDestinationLng(lng);
+  }
+
+  function handleRouteCalculated(dist: number, dur: number, price: number) {
+    setDistance(dist);
+    setDuration(dur);
+    setEstimatedPrice(price);
   }
 
   async function handleRequestRide(e: React.FormEvent) {
@@ -63,8 +83,6 @@ export default function RequestRide() {
 
     setIsLoading(true);
 
-    // Using a default city ID if user doesn't have one
-    // In a real app, we would force city selection
     const cityId = user.city_id || "00000000-0000-0000-0000-000000000000";
 
     const rideData = {
@@ -72,16 +90,17 @@ export default function RequestRide() {
       city_id: cityId,
       vehicle_type: "car" as const,
       status: "requested" as const,
-      pickup_address: origin,
-      dropoff_address: destination,
-      estimated_price: estimatedPrice,
+      pickup_address: useMap ? originAddress : manualOrigin,
+      dropoff_address: useMap ? destinationAddress : manualDestination,
+      estimated_price: useMap ? estimatedPrice : calculateManualPrice(),
       notes: notes || null,
       payment_method: "cash",
-      // Adding dummy coordinates for now since we don't have map integration yet
-      pickup_latitude: 0,
-      pickup_longitude: 0,
-      dropoff_latitude: 0,
-      dropoff_longitude: 0
+      pickup_latitude: useMap ? originLat : 0,
+      pickup_longitude: useMap ? originLng : 0,
+      dropoff_latitude: useMap ? destinationLat : 0,
+      dropoff_longitude: useMap ? destinationLng : 0,
+      estimated_distance: useMap ? distance : null,
+      estimated_duration: useMap ? duration : null,
     };
 
     const ride = await rideService.createRide(rideData);
@@ -102,6 +121,17 @@ export default function RequestRide() {
 
     setIsLoading(false);
   }
+
+  function calculateManualPrice() {
+    const basePrice = 5;
+    const pricePerKm = 2.5;
+    const estimatedDistance = Math.random() * 10 + 2;
+    return Math.round((basePrice + (estimatedDistance * pricePerKm)) * 100) / 100;
+  }
+
+  const canSubmit = useMap 
+    ? originAddress && destinationAddress && estimatedPrice > 0
+    : manualOrigin && manualDestination;
 
   return (
     <>
@@ -152,49 +182,70 @@ export default function RequestRide() {
 
               <CardContent className="p-6">
                 <form onSubmit={handleRequestRide} className="space-y-6">
-                  <div className="space-y-4">
-                    <div>
-                      <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-blue-600" />
-                        Origem
-                      </Label>
-                      <Input
-                        value={origin}
-                        onChange={(e) => setOrigin(e.target.value)}
-                        placeholder="De onde você está saindo?"
-                        required
-                        className="mt-2 h-12 rounded-2xl border-2"
-                      />
-                    </div>
+                  <Tabs defaultValue="map" onValueChange={(v) => setUseMap(v === "map")}>
+                    <TabsList className="grid w-full grid-cols-2 rounded-2xl p-1 bg-slate-100">
+                      <TabsTrigger value="map" className="rounded-xl font-bold">
+                        <MapIcon className="w-4 h-4 mr-2" />
+                        Com Mapa
+                      </TabsTrigger>
+                      <TabsTrigger value="manual" className="rounded-xl font-bold">
+                        <MapPin className="w-4 h-4 mr-2" />
+                        Manual
+                      </TabsTrigger>
+                    </TabsList>
 
-                    <div>
-                      <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                        <Navigation className="w-4 h-4 text-purple-600" />
-                        Destino
-                      </Label>
-                      <Input
-                        value={destination}
-                        onChange={(e) => setDestination(e.target.value)}
-                        placeholder="Para onde você vai?"
-                        required
-                        className="mt-2 h-12 rounded-2xl border-2"
+                    <TabsContent value="map" className="mt-6">
+                      <MapPicker
+                        onOriginSelect={handleOriginSelect}
+                        onDestinationSelect={handleDestinationSelect}
+                        onRouteCalculated={handleRouteCalculated}
                       />
-                    </div>
+                    </TabsContent>
 
-                    <div>
-                      <Label className="text-sm font-bold text-slate-700">
-                        Observações (opcional)
-                      </Label>
-                      <Input
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Ex: Porta verde, apartamento 301"
-                        className="mt-2 h-12 rounded-2xl border-2"
-                      />
-                    </div>
+                    <TabsContent value="manual" className="mt-6 space-y-4">
+                      <div>
+                        <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-blue-600" />
+                          Origem
+                        </Label>
+                        <Input
+                          value={manualOrigin}
+                          onChange={(e) => setManualOrigin(e.target.value)}
+                          placeholder="De onde você está saindo?"
+                          required={!useMap}
+                          className="mt-2 h-12 rounded-2xl border-2"
+                        />
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                          <Navigation className="w-4 h-4 text-purple-600" />
+                          Destino
+                        </Label>
+                        <Input
+                          value={manualDestination}
+                          onChange={(e) => setManualDestination(e.target.value)}
+                          placeholder="Para onde você vai?"
+                          required={!useMap}
+                          className="mt-2 h-12 rounded-2xl border-2"
+                        />
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+
+                  <div>
+                    <Label className="text-sm font-bold text-slate-700">
+                      Observações (opcional)
+                    </Label>
+                    <Input
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Ex: Porta verde, apartamento 301"
+                      className="mt-2 h-12 rounded-2xl border-2"
+                    />
                   </div>
 
-                  {estimatedPrice > 0 && (
+                  {estimatedPrice > 0 && useMap && (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -215,8 +266,11 @@ export default function RequestRide() {
                         <div className="text-right">
                           <div className="flex items-center gap-2 text-slate-600">
                             <Clock className="w-4 h-4" />
-                            <span className="text-xs font-medium">~15 min</span>
+                            <span className="text-xs font-medium">~{Math.round(duration)} min</span>
                           </div>
+                          <p className="text-xs text-slate-500 mt-1">
+                            {distance.toFixed(1)} km
+                          </p>
                         </div>
                       </div>
                     </motion.div>
@@ -224,7 +278,7 @@ export default function RequestRide() {
 
                   <Button
                     type="submit"
-                    disabled={isLoading || !origin || !destination}
+                    disabled={isLoading || !canSubmit}
                     className="w-full h-14 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-bold text-lg shadow-lg"
                   >
                     {isLoading ? "Solicitando..." : "Solicitar Corrida"}
