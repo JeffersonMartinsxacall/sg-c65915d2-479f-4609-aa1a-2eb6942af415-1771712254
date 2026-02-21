@@ -923,6 +923,63 @@ export type Database = {
           },
         ]
       }
+      order_tracking: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          latitude: number | null
+          location: string | null
+          longitude: number | null
+          order_id: string
+          status: string
+          title: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          order_id: string
+          status: string
+          title: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          location?: string | null
+          longitude?: number | null
+          order_id?: string
+          status?: string
+          title?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_tracking_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_tracking_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           city_id: string
@@ -1239,50 +1296,434 @@ export type Database = {
           },
         ]
       }
-      products: {
+      product_categories: {
         Row: {
-          category: string | null
           created_at: string | null
           description: string | null
+          display_order: number | null
+          icon_emoji: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          parent_id: string | null
+          slug: string
+          store_category_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          parent_id?: string | null
+          slug: string
+          store_category_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          parent_id?: string | null
+          slug?: string
+          store_category_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_categories_store_category_id_fkey"
+            columns: ["store_category_id"]
+            isOneToOne: false
+            referencedRelation: "store_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_comparisons: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string | null
+          product_ids: string[]
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          product_ids: string[]
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string | null
+          product_ids?: string[]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_comparisons_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          notes: string | null
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_favorites_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_reviews: {
+        Row: {
+          comment: string | null
+          cons: string[] | null
+          created_at: string | null
+          customer_id: string
+          helpful_count: number | null
+          id: string
+          images: string[] | null
+          is_approved: boolean | null
+          is_featured: boolean | null
+          is_verified_purchase: boolean | null
+          not_helpful_count: number | null
+          order_id: string | null
+          product_id: string
+          pros: string[] | null
+          rating: number
+          seller_responded_at: string | null
+          seller_response: string | null
+          title: string | null
+          updated_at: string | null
+          video_url: string | null
+        }
+        Insert: {
+          comment?: string | null
+          cons?: string[] | null
+          created_at?: string | null
+          customer_id: string
+          helpful_count?: number | null
+          id?: string
+          images?: string[] | null
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_verified_purchase?: boolean | null
+          not_helpful_count?: number | null
+          order_id?: string | null
+          product_id: string
+          pros?: string[] | null
+          rating: number
+          seller_responded_at?: string | null
+          seller_response?: string | null
+          title?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          comment?: string | null
+          cons?: string[] | null
+          created_at?: string | null
+          customer_id?: string
+          helpful_count?: number | null
+          id?: string
+          images?: string[] | null
+          is_approved?: boolean | null
+          is_featured?: boolean | null
+          is_verified_purchase?: boolean | null
+          not_helpful_count?: number | null
+          order_id?: string | null
+          product_id?: string
+          pros?: string[] | null
+          rating?: number
+          seller_responded_at?: string | null
+          seller_response?: string | null
+          title?: string | null
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_reviews_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variations: {
+        Row: {
+          attributes: Json
+          barcode: string | null
+          compare_at_price: number | null
+          created_at: string | null
           id: string
           image_url: string | null
           is_available: boolean | null
           name: string
-          price: number
-          requires_prescription: boolean | null
-          service_type: Database["public"]["Enums"]["service_type"]
+          price: number | null
+          product_id: string
+          sku: string
           stock: number | null
-          store_id: string
+          weight_kg: number | null
         }
         Insert: {
-          category?: string | null
+          attributes: Json
+          barcode?: string | null
+          compare_at_price?: number | null
           created_at?: string | null
-          description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null
           name: string
-          price: number
-          requires_prescription?: boolean | null
-          service_type: Database["public"]["Enums"]["service_type"]
+          price?: number | null
+          product_id: string
+          sku: string
           stock?: number | null
-          store_id: string
+          weight_kg?: number | null
         }
         Update: {
-          category?: string | null
+          attributes?: Json
+          barcode?: string | null
+          compare_at_price?: number | null
           created_at?: string | null
-          description?: string | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null
           name?: string
+          price?: number | null
+          product_id?: string
+          sku?: string
+          stock?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          allergens: string[] | null
+          avg_rating: number | null
+          barcode: string | null
+          brand: string | null
+          category: string | null
+          category_id: string | null
+          compare_at_price: number | null
+          cost_price: number | null
+          created_at: string | null
+          depth_cm: number | null
+          description: string | null
+          discount_percentage: number | null
+          expiry_date: string | null
+          has_variations: boolean | null
+          has_warranty: boolean | null
+          height_cm: number | null
+          highlights: string[] | null
+          id: string
+          image_url: string | null
+          images: string[] | null
+          is_available: boolean | null
+          max_quantity_per_order: number | null
+          meta_description: string | null
+          meta_title: string | null
+          min_stock_alert: number | null
+          name: string
+          nutritional_info: Json | null
+          price: number
+          requires_prescription: boolean | null
+          service_type: Database["public"]["Enums"]["service_type"]
+          sku: string | null
+          slug: string | null
+          specifications: Json | null
+          stock: number | null
+          stock_status: string | null
+          storage_instructions: string | null
+          store_id: string
+          total_reviews: number | null
+          total_sales: number | null
+          updated_at: string | null
+          variation_options: Json | null
+          video_url: string | null
+          warranty_description: string | null
+          warranty_months: number | null
+          weight_kg: number | null
+          whats_in_box: string[] | null
+          width_cm: number | null
+        }
+        Insert: {
+          allergens?: string[] | null
+          avg_rating?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category?: string | null
+          category_id?: string | null
+          compare_at_price?: number | null
+          cost_price?: number | null
+          created_at?: string | null
+          depth_cm?: number | null
+          description?: string | null
+          discount_percentage?: number | null
+          expiry_date?: string | null
+          has_variations?: boolean | null
+          has_warranty?: boolean | null
+          height_cm?: number | null
+          highlights?: string[] | null
+          id?: string
+          image_url?: string | null
+          images?: string[] | null
+          is_available?: boolean | null
+          max_quantity_per_order?: number | null
+          meta_description?: string | null
+          meta_title?: string | null
+          min_stock_alert?: number | null
+          name: string
+          nutritional_info?: Json | null
+          price: number
+          requires_prescription?: boolean | null
+          service_type: Database["public"]["Enums"]["service_type"]
+          sku?: string | null
+          slug?: string | null
+          specifications?: Json | null
+          stock?: number | null
+          stock_status?: string | null
+          storage_instructions?: string | null
+          store_id: string
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string | null
+          variation_options?: Json | null
+          video_url?: string | null
+          warranty_description?: string | null
+          warranty_months?: number | null
+          weight_kg?: number | null
+          whats_in_box?: string[] | null
+          width_cm?: number | null
+        }
+        Update: {
+          allergens?: string[] | null
+          avg_rating?: number | null
+          barcode?: string | null
+          brand?: string | null
+          category?: string | null
+          category_id?: string | null
+          compare_at_price?: number | null
+          cost_price?: number | null
+          created_at?: string | null
+          depth_cm?: number | null
+          description?: string | null
+          discount_percentage?: number | null
+          expiry_date?: string | null
+          has_variations?: boolean | null
+          has_warranty?: boolean | null
+          height_cm?: number | null
+          highlights?: string[] | null
+          id?: string
+          image_url?: string | null
+          images?: string[] | null
+          is_available?: boolean | null
+          max_quantity_per_order?: number | null
+          meta_description?: string | null
+          meta_title?: string | null
+          min_stock_alert?: number | null
+          name?: string
+          nutritional_info?: Json | null
           price?: number
           requires_prescription?: boolean | null
           service_type?: Database["public"]["Enums"]["service_type"]
+          sku?: string | null
+          slug?: string | null
+          specifications?: Json | null
           stock?: number | null
+          stock_status?: string | null
+          storage_instructions?: string | null
           store_id?: string
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string | null
+          variation_options?: Json | null
+          video_url?: string | null
+          warranty_description?: string | null
+          warranty_months?: number | null
+          weight_kg?: number | null
+          whats_in_box?: string[] | null
+          width_cm?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "products_store_id_fkey"
             columns: ["store_id"]
@@ -3350,42 +3791,386 @@ export type Database = {
           },
         ]
       }
-      stores: {
+      shipping_methods: {
         Row: {
-          category: string | null
-          city_id: string
+          available_cities: string[] | null
+          base_distance_km: number | null
+          calculation_method: string | null
           created_at: string | null
           description: string | null
+          display_order: number | null
+          estimated_days_max: number | null
+          estimated_days_min: number | null
+          fixed_price: number | null
+          free_above_value: number | null
+          id: string
+          is_active: boolean | null
+          name: string
+          price_per_kg: number | null
+          price_per_km: number | null
+          store_id: string | null
+          type: string
+        }
+        Insert: {
+          available_cities?: string[] | null
+          base_distance_km?: number | null
+          calculation_method?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          estimated_days_max?: number | null
+          estimated_days_min?: number | null
+          fixed_price?: number | null
+          free_above_value?: number | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          price_per_kg?: number | null
+          price_per_km?: number | null
+          store_id?: string | null
+          type: string
+        }
+        Update: {
+          available_cities?: string[] | null
+          base_distance_km?: number | null
+          calculation_method?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          estimated_days_max?: number | null
+          estimated_days_min?: number | null
+          fixed_price?: number | null
+          free_above_value?: number | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          price_per_kg?: number | null
+          price_per_km?: number | null
+          store_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipping_methods_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shopping_cart: {
+        Row: {
+          created_at: string | null
+          customizations: Json | null
+          id: string
+          notes: string | null
+          price_snapshot: number
+          product_id: string
+          quantity: number
+          session_id: string | null
+          updated_at: string | null
+          user_id: string | null
+          variation_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          customizations?: Json | null
+          id?: string
+          notes?: string | null
+          price_snapshot: number
+          product_id: string
+          quantity?: number
+          session_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          variation_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          customizations?: Json | null
+          id?: string
+          notes?: string | null
+          price_snapshot?: number
+          product_id?: string
+          quantity?: number
+          session_id?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          variation_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_cart_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_cart_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_cart_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_categories: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          icon_emoji: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          parent_id: string | null
+          slug: string
+          type: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          parent_id?: string | null
+          slug: string
+          type: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          parent_id?: string | null
+          slug?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "store_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_verification_documents: {
+        Row: {
+          created_at: string | null
+          document_number: string | null
+          document_type: string
+          document_url: string
+          expires_at: string | null
+          id: string
+          rejection_reason: string | null
+          status: string | null
+          store_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          document_number?: string | null
+          document_type: string
+          document_url: string
+          expires_at?: string | null
+          id?: string
+          rejection_reason?: string | null
+          status?: string | null
+          store_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          document_number?: string | null
+          document_type?: string
+          document_url?: string
+          expires_at?: string | null
+          id?: string
+          rejection_reason?: string | null
+          status?: string | null
+          store_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_verification_documents_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_verification_documents_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stores: {
+        Row: {
+          accepts_returns: boolean | null
+          address: string | null
+          avg_rating: number | null
+          badge_count: number | null
+          badges: string[] | null
+          banner_url: string | null
+          business_name: string | null
+          business_type: string | null
+          category: string | null
+          city_id: string
+          cpf_cnpj: string | null
+          created_at: string | null
+          description: string | null
+          email: string | null
+          free_shipping_above: number | null
           id: string
           image_url: string | null
           is_active: boolean | null
+          is_open: boolean | null
+          is_verified: boolean | null
+          latitude: number | null
+          legal_name: string | null
+          logo_url: string | null
+          longitude: number | null
+          min_order_value: number | null
           name: string
+          on_time_delivery_rate: number | null
+          order_acceptance_rate: number | null
           owner_id: string
+          phone: string | null
           rating: number | null
+          response_time_hours: number | null
+          return_policy: string | null
+          shipping_fee: number | null
+          slug: string | null
+          store_category_id: string | null
+          total_products: number | null
+          total_reviews: number | null
+          total_sales: number | null
+          updated_at: string | null
+          verification_status: string | null
+          verified_at: string | null
+          verified_by: string | null
+          warranty_info: string | null
+          whatsapp: string | null
+          working_hours: Json | null
         }
         Insert: {
+          accepts_returns?: boolean | null
+          address?: string | null
+          avg_rating?: number | null
+          badge_count?: number | null
+          badges?: string[] | null
+          banner_url?: string | null
+          business_name?: string | null
+          business_type?: string | null
           category?: string | null
           city_id: string
+          cpf_cnpj?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
+          free_shipping_above?: number | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_open?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          legal_name?: string | null
+          logo_url?: string | null
+          longitude?: number | null
+          min_order_value?: number | null
           name: string
+          on_time_delivery_rate?: number | null
+          order_acceptance_rate?: number | null
           owner_id: string
+          phone?: string | null
           rating?: number | null
+          response_time_hours?: number | null
+          return_policy?: string | null
+          shipping_fee?: number | null
+          slug?: string | null
+          store_category_id?: string | null
+          total_products?: number | null
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string | null
+          verification_status?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          warranty_info?: string | null
+          whatsapp?: string | null
+          working_hours?: Json | null
         }
         Update: {
+          accepts_returns?: boolean | null
+          address?: string | null
+          avg_rating?: number | null
+          badge_count?: number | null
+          badges?: string[] | null
+          banner_url?: string | null
+          business_name?: string | null
+          business_type?: string | null
           category?: string | null
           city_id?: string
+          cpf_cnpj?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
+          free_shipping_above?: number | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_open?: boolean | null
+          is_verified?: boolean | null
+          latitude?: number | null
+          legal_name?: string | null
+          logo_url?: string | null
+          longitude?: number | null
+          min_order_value?: number | null
           name?: string
+          on_time_delivery_rate?: number | null
+          order_acceptance_rate?: number | null
           owner_id?: string
+          phone?: string | null
           rating?: number | null
+          response_time_hours?: number | null
+          return_policy?: string | null
+          shipping_fee?: number | null
+          slug?: string | null
+          store_category_id?: string | null
+          total_products?: number | null
+          total_reviews?: number | null
+          total_sales?: number | null
+          updated_at?: string | null
+          verification_status?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          warranty_info?: string | null
+          whatsapp?: string | null
+          working_hours?: Json | null
         }
         Relationships: [
           {
@@ -3398,6 +4183,20 @@ export type Database = {
           {
             foreignKeyName: "stores_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stores_store_category_id_fkey"
+            columns: ["store_category_id"]
+            isOneToOne: false
+            referencedRelation: "store_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stores_verified_by_fkey"
+            columns: ["verified_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
