@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { marketplaceService } from "@/services/marketplaceService";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function ProductDetailPage() {
   const router = useRouter();

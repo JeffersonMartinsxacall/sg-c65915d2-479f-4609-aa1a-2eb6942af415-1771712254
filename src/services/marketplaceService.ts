@@ -585,6 +585,53 @@ export const categoryService = {
   },
 };
 
+// ==========================================
+// REVIEWS
+// ==========================================
+
+export const reviewService = {
+  // Buscar reviews do produto
+  async getProductReviews(productId: string) {
+    const { data, error } = await supabase
+      .from("product_reviews")
+      .select(`
+        *,
+        profiles:user_id(full_name, avatar_url)
+      `)
+      .eq("product_id", productId)
+      .eq("status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  },
+
+  // Criar review
+  async create(data: {
+    userId: string;
+    productId: string;
+    rating: number;
+    comment?: string;
+    images?: string[];
+  }) {
+    const { data: review, error } = await supabase
+      .from("product_reviews")
+      .insert({
+        user_id: data.userId,
+        product_id: data.productId,
+        rating: data.rating,
+        comment: data.comment,
+        images: data.images,
+        status: "pending"
+      } as any)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return review;
+  }
+};
+
 // Export unificado
 export const marketplaceService = {
   stores: storeService,
@@ -593,4 +640,5 @@ export const marketplaceService = {
   cart: cartService,
   orders: orderService,
   categories: categoryService,
+  reviews: reviewService,
 };
