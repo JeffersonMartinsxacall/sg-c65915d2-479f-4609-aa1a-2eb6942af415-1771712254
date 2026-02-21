@@ -535,7 +535,7 @@ export const payoutAccountService = {
 
     // Isolar cliente Supabase com 'any' local para evitar TS2589
     const localSupabase: any = supabase;
-    // @ts-ignore
+    // @ts-expect-error - Supressão necessária para TS2589 (instanciação profunda)
     const { data: account, error } = await localSupabase
       .from("payout_accounts")
       .insert(payload)
@@ -604,7 +604,7 @@ export const payoutService = {
 
     // Isolar cliente Supabase com 'any' local para evitar TS2589
     const localSupabase: any = supabase;
-    // @ts-ignore
+    // @ts-expect-error - Supressão necessária para TS2589 (instanciação profunda)
     const { data: payout, error } = await localSupabase
       .from("payouts")
       .insert(payload)
