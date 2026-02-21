@@ -19,7 +19,7 @@ export const orderService = {
       return null;
     }
 
-    return data;
+    return data as Order;
   },
 
   async getUserOrders(userId: string): Promise<Order[]> {
@@ -27,14 +27,14 @@ export const orderService = {
       .from("orders")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching user orders:", error);
       return [];
     }
 
-    return (data || []) as Order[];
+    return data || [];
   },
 
   async getProviderOrders(providerId: string): Promise<Order[]> {
@@ -42,14 +42,14 @@ export const orderService = {
       .from("orders")
       .select("*")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching provider orders:", error);
       return [];
     }
 
-    return (data || []) as Order[];
+    return data || [];
   },
 
   async getCityOrders(cityId: string): Promise<Order[]> {
@@ -57,14 +57,14 @@ export const orderService = {
       .from("orders")
       .select("*")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching city orders:", error);
       return [];
     }
 
-    return (data || []) as Order[];
+    return data || [];
   },
 
   async updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
