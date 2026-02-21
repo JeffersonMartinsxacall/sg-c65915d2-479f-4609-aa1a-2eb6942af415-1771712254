@@ -8,6 +8,54 @@ type PrescriptionInsert = Database["public"]["Tables"]["digital_prescriptions"][
 type PharmacyOrder = Database["public"]["Tables"]["pharmacy_orders"]["Row"];
 type PharmacyOrderInsert = Database["public"]["Tables"]["pharmacy_orders"]["Insert"];
 
+// ===== FUNÇÕES AUXILIARES DE BUSCA INTELIGENTE =====
+
+/**
+ * Normaliza texto para busca (remove acentos, lowercase, pontuação)
+ */
+function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // Remove acentos
+    .replace(/[^a-z0-9\s]/g, " ") // Remove pontuação
+    .replace(/\s+/g, " ") // Normaliza espaços
+    .trim();
+}
+
+/**
+ * Calcula similaridade entre duas strings (Levenshtein distance simplificado)
+ * Retorna valor entre 0 (totalmente diferente) e 1 (idêntico)
+ */
+function calculateSimilarity(str1: string, str2: string): number {
+  const s1 = normalizeText(str1);
+  const s2 = normalizeText(str2);
+  
+  if (s1 === s2) return 1;
+  
+  const longer = s1.length > s2.length ? s1 : s2;
+  const shorter = s1.length > s2.length ? s2 : s1;
+  
+  if (longer.length === 0) return 1.0;
+  
+  // Conta quantos caracteres coincidem
+  let matches = 0;
+  for (let i = 0; i < shorter.length; i++) {
+    if (longer.includes(shorter[i])) matches++;
+  }
+  
+  return matches / longer.length;
+}
+
+/**
+ * Extrai dosagem do texto (ex: "500mg", "1g", "50mg/ml")
+ */
+function extractDosage(text: string): string | null {
+  const dosagePattern = /(\d+(?:\.\d+)?)\s*(mg|g|ml|mcg|ui|%)/i;
+  const match = text.match(dosagePattern);
+  return match ? match[0] : null;
+}
+
 export const pharmacyService = {
   // ===== MEDICAMENTOS =====
 
@@ -31,6 +79,117 @@ export const pharmacyService = {
 
     if (error) {
       console.error("Error searching medications:", error);
+      return [];
+    }
+
+    return data || [];
+  },
+
+  /**
+   * BUSCA INTELIGENTE de medicamentos com matching fuzzy
+   * Busca por nome comercial, princípio ativo, ou similaridade
+   */
+  async smartSearchMedication(prescribedName: string): Promise<{
+    exactMatches: Medication[];
+    partialMatches: Medication[];
+    fuzzyMatches: Medication[];
+  }> {
+    // 1. Buscar todos os medicamentos disponíveis
+    const { data: allMedications, error } = await supabase
+      .from("medications")
+      .select("*")
+      .eq("is_available", true);
+
+    if (error || !allMedications) {
+      console.error("Error in smart search:", error);
+      return { exactMatches: [], partialMatches: [], fuzzyMatches: [] };
+    }
+
+    const normalizedQuery = normalizeText(prescribedName);
+    const dosage = extractDosage(prescribedName);
+
+    const exactMatches: Medication[] = [];
+    const partialMatches: Medication[] = [];
+    const fuzzyMatches: Medication[] = [];
+
+    allMedications.forEach((med) => {
+      const normalizedName = normalizeText(med.name);
+      const normalizedActive = normalizeText(med.active_ingredient || "");
+      const normalizedManufacturer = normalizeText(med.manufacturer || "");
+
+      // 1. Exact Match (prioridade máxima)
+      if (
+        normalizedName === normalizedQuery ||
+        normalizedActive === normalizedQuery
+      ) {
+        exactMatches.push(med);
+        return;
+      }
+
+      // 2. Partial Match (contém o termo)
+      if (
+        normalizedName.includes(normalizedQuery) ||
+        normalizedQuery.includes(normalizedName) ||
+        normalizedActive.includes(normalizedQuery) ||
+        normalizedQuery.includes(normalizedActive)
+      ) {
+        partialMatches.push(med);
+        return;
+      }
+
+      // 3. Fuzzy Match (similaridade > 70%)
+      const nameSimilarity = calculateSimilarity(normalizedName, normalizedQuery);
+      const activeSimilarity = calculateSimilarity(normalizedActive, normalizedQuery);
+      const maxSimilarity = Math.max(nameSimilarity, activeSimilarity);
+
+      if (maxSimilarity > 0.7) {
+        fuzzyMatches.push({ ...med, _similarity: maxSimilarity } as any);
+      }
+    });
+
+    // Ordenar fuzzy matches por similaridade
+    fuzzyMatches.sort((a: any, b: any) => (b._similarity || 0) - (a._similarity || 0));
+
+    // Se especificou dosagem, filtrar por dosagem similar
+    if (dosage) {
+      const filterByDosage = (meds: Medication[]) => 
+        meds.filter(med => med.name.toLowerCase().includes(dosage.toLowerCase()));
+      
+      return {
+        exactMatches: filterByDosage(exactMatches),
+        partialMatches: filterByDosage(partialMatches),
+        fuzzyMatches: filterByDosage(fuzzyMatches)
+      };
+    }
+
+    return { exactMatches, partialMatches, fuzzyMatches };
+  },
+
+  /**
+   * Busca produtos não-medicinais (cosméticos, higiene, etc.)
+   */
+  async searchPharmacyProducts(query: string, excludeMedicines: boolean = false) {
+    let queryBuilder = supabase
+      .from("medications")
+      .select("*")
+      .eq("is_available", true)
+      .eq("category", "OTC" as any);
+
+    if (excludeMedicines) {
+      // Buscar apenas produtos de higiene/beleza (sem princípio ativo)
+      queryBuilder = queryBuilder.is("active_ingredient", null);
+    }
+
+    if (query) {
+      queryBuilder = queryBuilder.or(
+        `name.ilike.%${query}%,manufacturer.ilike.%${query}%,description.ilike.%${query}%`
+      );
+    }
+
+    const { data, error } = await queryBuilder.order("name");
+
+    if (error) {
+      console.error("Error searching pharmacy products:", error);
       return [];
     }
 
@@ -119,6 +278,45 @@ export const pharmacyService = {
     }
 
     return data;
+  },
+
+  /**
+   * Processa receita com busca inteligente de medicamentos
+   */
+  async processPrescriptionWithMatching(prescriptionId: string) {
+    const prescription = await this.getPrescription(prescriptionId);
+    
+    if (!prescription || !prescription.extracted_data) {
+      return { success: false, message: "Receita não encontrada ou sem dados extraídos" };
+    }
+
+    const medications = prescription.extracted_data.medications || [];
+    const matchResults = [];
+
+    for (const prescribedMed of medications) {
+      const matches = await this.smartSearchMedication(prescribedMed.name);
+      
+      matchResults.push({
+        prescribed: prescribedMed,
+        exactMatches: matches.exactMatches,
+        partialMatches: matches.partialMatches,
+        fuzzyMatches: matches.fuzzyMatches,
+        suggestedMatch: matches.exactMatches[0] || matches.partialMatches[0] || matches.fuzzyMatches[0]
+      });
+    }
+
+    // Atualizar receita com sugestões
+    await supabase
+      .from("digital_prescriptions")
+      .update({
+        extracted_data: {
+          ...prescription.extracted_data,
+          medication_matches: matchResults
+        }
+      })
+      .eq("id", prescriptionId);
+
+    return { success: true, matches: matchResults };
   },
 
   async getPrescription(id: string) {
@@ -402,14 +600,8 @@ export const pharmacyService = {
   async updateOrderStatus(orderId: string, status: string, notes?: string) {
     const updateData: any = { status };
     
-    // Mapeamento de status da UI para o banco se necessário
-    // Mas vamos assumir que passamos o status correto do ENUM
-    
-    // Notas não existem diretamente como campo genérico de update, talvez special_instructions?
-    // Vamos ignorar notes por enquanto no update genérico
-
     if (status === "out_for_delivery") {
-      // pickup_at não existe na tabela pharmacy_orders, talvez estimated_delivery_time?
+      // Pode adicionar estimated_delivery_time aqui se necessário
     } else if (status === "delivered") {
       updateData.delivered_at = new Date().toISOString();
     }

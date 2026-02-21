@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { foodService } from "@/services/foodService";
 import { useState } from "react";
 import { Header } from "@/components/Header";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function FoodCart() {
   const router = useRouter();
