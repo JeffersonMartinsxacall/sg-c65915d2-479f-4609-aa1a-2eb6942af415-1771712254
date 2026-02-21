@@ -23,11 +23,13 @@ export const orderService = {
   },
 
   async getUserOrders(userId: string): Promise<Order[]> {
-    const { data, error } = await supabase
+    const result = await supabase
       .from("orders")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false });
+
+    const { data, error } = result as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching user orders:", error);
@@ -38,11 +40,13 @@ export const orderService = {
   },
 
   async getProviderOrders(providerId: string): Promise<Order[]> {
-    const { data, error } = await supabase
+    const result = await supabase
       .from("orders")
       .select("*")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false });
+
+    const { data, error } = result as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching provider orders:", error);
@@ -53,11 +57,13 @@ export const orderService = {
   },
 
   async getCityOrders(cityId: string): Promise<Order[]> {
-    const { data, error } = await supabase
+    const result = await supabase
       .from("orders")
       .select("*")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false }) as { data: Order[] | null; error: any };
+      .order("created_at", { ascending: false });
+
+    const { data, error } = result as { data: Order[] | null; error: any };
 
     if (error) {
       console.error("Error fetching city orders:", error);
