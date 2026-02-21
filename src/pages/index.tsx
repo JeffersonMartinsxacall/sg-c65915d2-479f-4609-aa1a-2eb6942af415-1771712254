@@ -19,10 +19,12 @@ import {
   Sparkles
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
+import { useRouter } from "next/router";
 
 type City = Database["public"]["Tables"]["cities"]["Row"];
 
 export default function Home() {
+  const router = useRouter();
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
   const [showCitySelector, setShowCitySelector] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -32,73 +34,85 @@ export default function Home() {
       icon: Car,
       title: "Corridas de Carro",
       description: "Viagens rápidas e confortáveis",
-      color: "bg-gradient-to-br from-blue-500 to-blue-600"
+      color: "bg-gradient-to-br from-blue-500 to-blue-600",
+      slug: "ride-car"
     },
     {
       icon: Bike,
       title: "Corridas de Moto",
       description: "Economia e agilidade no trânsito",
-      color: "bg-gradient-to-br from-orange-500 to-orange-600"
+      color: "bg-gradient-to-br from-orange-500 to-orange-600",
+      slug: "ride-bike"
     },
     {
       icon: UtensilsCrossed,
       title: "Food Delivery",
       description: "Seus restaurantes favoritos",
-      color: "bg-gradient-to-br from-red-500 to-pink-600"
+      color: "bg-gradient-to-br from-red-500 to-pink-600",
+      slug: "food"
     },
     {
       icon: ShoppingBag,
       title: "E-commerce",
       description: "Compre online com entrega rápida",
-      color: "bg-gradient-to-br from-purple-500 to-purple-600"
+      color: "bg-gradient-to-br from-purple-500 to-purple-600",
+      slug: "ecommerce"
     },
     {
       icon: Package,
       title: "Envio de Encomendas",
       description: "Entregas rápidas e seguras",
-      color: "bg-gradient-to-br from-amber-500 to-amber-600"
+      color: "bg-gradient-to-br from-amber-500 to-amber-600",
+      slug: "parcels"
     },
     {
       icon: ShoppingCart,
       title: "Supermercado",
       description: "Suas compras entregues em casa",
-      color: "bg-gradient-to-br from-green-500 to-green-600"
+      color: "bg-gradient-to-br from-green-500 to-green-600",
+      slug: "grocery"
     },
     {
       icon: Pill,
       title: "Farmácia",
       description: "Medicamentos com receita ou não",
-      color: "bg-gradient-to-br from-cyan-500 to-cyan-600"
+      color: "bg-gradient-to-br from-cyan-500 to-cyan-600",
+      slug: "pharmacy"
     },
     {
       icon: Wrench,
       title: "Serviços On-demand",
       description: "Profissionais quando você precisar",
-      color: "bg-gradient-to-br from-indigo-500 to-indigo-600"
+      color: "bg-gradient-to-br from-indigo-500 to-indigo-600",
+      slug: "services"
     },
     {
       icon: HomeIcon,
       title: "Imóveis - Venda",
       description: "Encontre sua casa dos sonhos",
-      color: "bg-gradient-to-br from-teal-500 to-teal-600"
+      color: "bg-gradient-to-br from-teal-500 to-teal-600",
+      slug: "real-estate-buy"
     },
     {
       icon: KeyRound,
       title: "Imóveis - Aluguel",
       description: "Alugue o lugar perfeito",
-      color: "bg-gradient-to-br from-emerald-500 to-emerald-600"
+      color: "bg-gradient-to-br from-emerald-500 to-emerald-600",
+      slug: "real-estate-rent"
     },
     {
       icon: Car,
       title: "Veículos - Venda",
       description: "Compre e venda carros",
-      color: "bg-gradient-to-br from-slate-500 to-slate-600"
+      color: "bg-gradient-to-br from-slate-500 to-slate-600",
+      slug: "cars-buy"
     },
     {
       icon: Car,
       title: "Veículos - Aluguel",
       description: "Alugue veículos por período",
-      color: "bg-gradient-to-br from-zinc-500 to-zinc-600"
+      color: "bg-gradient-to-br from-zinc-500 to-zinc-600",
+      slug: "cars-rent"
     }
   ];
 
@@ -175,7 +189,7 @@ export default function Home() {
                     if (!selectedCity) {
                       setShowCitySelector(true);
                     } else {
-                      // Navigate to service page
+                      router.push(`/services/${service.slug}`);
                     }
                   }}
                 />

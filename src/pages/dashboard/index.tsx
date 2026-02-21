@@ -1,0 +1,177 @@
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { SEO } from "@/components/SEO";
+import { Header } from "@/components/Header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { userService } from "@/services/userService";
+import { cityService } from "@/services/cityService";
+import { orderService } from "@/services/orderService";
+import { Users, ShoppingBag, DollarSign, Activity } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type City = Database["public"]["Tables"]["cities"]["Row"];
+
+export default function Dashboard() {
+  const router = useRouter();
+  const [user, setUser] = useState<Profile | null>(null);
+  const [city, setCity] = useState<City | null>(null);
+  const [stats, setStats] = useState({
+    users: 0,
+    orders: 0,
+    revenue: 0,
+    activeProviders: 0
+  });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  async function loadDashboard() {
+    setIsLoading(true);
+    const profile = await userService.getCurrentProfile();
+    
+    if (!profile) {
+      router.push("/");
+      return;
+    }
+
+    if (profile.role !== "admin" && profile.role !== "city_manager") {
+      router.push("/");
+      return;
+    }
+
+    setUser(profile);
+
+    // Load city data if manager
+    let currentCity = null;
+    if (profile.city_id) {
+      currentCity = await cityService.getCityById(profile.city_id);
+      setCity(currentCity);
+    }
+
+    // Mock stats for now - in real app would come from aggregation queries
+    // Supabase needs specific aggregation functions or count queries
+    setStats({
+      users: 150,
+      orders: 45,
+      revenue: 12500,
+      activeProviders: 12
+    });
+
+    setIsLoading(false);
+  }
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center">Carregando...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <SEO title="Dashboard - GoCity" />
+      <Header onLoginClick={() => {}} onCitySelect={() => {}} />
+
+      <main className="container py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="text-muted-foreground">
+              {user?.role === "admin" ? "Visão Geral do Administrador" : `Gestão de ${city?.name || "Cidade"}`}
+            </p>
+          </div>
+          <div className="bg-white px-4 py-2 rounded-lg border shadow-sm">
+            <span className="text-sm text-muted-foreground">Status:</span>
+            <span className="ml-2 font-medium text-emerald-600">Operação Ativa</span>
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total de Usuários</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.users}</div>
+              <p className="text-xs text-muted-foreground">+20.1% desde o último mês</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pedidos Hoje</CardTitle>
+              <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.orders}</div>
+              <p className="text-xs text-muted-foreground">+15% comparado a ontem</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Receita Mensal</CardTitle>
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">R$ {stats.revenue.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground">+12% meta mensal</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Prestadores Ativos</CardTitle>
+              <Activity className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.activeProviders}</div>
+              <p className="text-xs text-muted-foreground">Online agora</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card className="col-span-1">
+            <CardHeader>
+              <CardTitle>Últimos Pedidos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
+                    <div>
+                      <p className="font-medium">Pedido #{1000 + i}</p>
+                      <p className="text-sm text-muted-foreground">Food Delivery • Restaurante X</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">R$ 45,00</p>
+                      <p className="text-sm text-emerald-600">Entregue</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="col-span-1">
+            <CardHeader>
+              <CardTitle>Prestadores Top Avaliados</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <div className="h-10 w-10 rounded-full bg-slate-200" />
+                    <div>
+                      <p className="font-medium">João Silva</p>
+                      <p className="text-sm text-muted-foreground">Motorista • 4.9 ⭐</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

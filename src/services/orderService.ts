@@ -27,7 +27,7 @@ export const orderService = {
       .from("orders")
       .select("*, cities(name), service_providers:provider_id(full_name, phone)")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as any;
 
     if (error) {
       console.error("Error fetching user orders:", error);
@@ -42,7 +42,7 @@ export const orderService = {
       .from("orders")
       .select("*, cities(name), users:user_id(full_name, phone)")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as any;
 
     if (error) {
       console.error("Error fetching provider orders:", error);
@@ -57,7 +57,7 @@ export const orderService = {
       .from("orders")
       .select("*, users:user_id(full_name), service_providers:provider_id(full_name)")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false }) as any;
 
     if (error) {
       console.error("Error fetching city orders:", error);
