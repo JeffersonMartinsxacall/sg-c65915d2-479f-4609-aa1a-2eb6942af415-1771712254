@@ -534,6 +534,7 @@ export const payoutAccountService = {
     };
 
     // Cast forçado para evitar erro de instanciação profunda (TS2589)
+    // @ts-ignore
     const { data: account, error } = await (supabase as any)
       .from("payout_accounts")
       .insert(payload)
@@ -601,6 +602,7 @@ export const payoutService = {
     };
 
     // Usar cast 'as any' no payload para evitar erro de instanciação profunda (TS2589)
+    // @ts-ignore
     const { data: payout, error } = await (supabase as any)
       .from("payouts")
       .insert(payload)
