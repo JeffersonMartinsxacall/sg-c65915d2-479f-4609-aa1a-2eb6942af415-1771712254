@@ -518,23 +518,25 @@ export const payoutAccountService = {
         .eq("user_id", data.userId);
     }
 
-    // @ts-expect-error - Suprime erro TS2589 (Type instantiation excessively deep) - Cast necessário devido à complexidade do tipo do Supabase
+    const payload = {
+      user_id: data.userId,
+      account_type: data.accountType,
+      holder_name: data.holderName,
+      holder_document: data.documentNumber,
+      bank_code: data.bankCode,
+      account_number: data.accountNumber,
+      account_digit: data.accountDigit,
+      pix_key: data.pixKey,
+      pix_key_type: data.pixKeyType,
+      email: data.email,
+      is_default: data.isDefault || false,
+      verified_at: null,
+    };
+
+    // @ts-ignore
     const result = await (supabase as any)
       .from("payout_accounts")
-      .insert({
-        user_id: data.userId,
-        account_type: data.accountType,
-        holder_name: data.holderName,
-        holder_document: data.documentNumber,
-        bank_code: data.bankCode,
-        account_number: data.accountNumber,
-        account_digit: data.accountDigit,
-        pix_key: data.pixKey,
-        pix_key_type: data.pixKeyType,
-        email: data.email,
-        is_default: data.isDefault || false,
-        verified_at: null,
-      })
+      .insert(payload)
       .select()
       .single();
 
@@ -589,18 +591,20 @@ export const payoutService = {
       throw new Error("Saldo insuficiente para saque");
     }
 
+    const payload = {
+      user_id: data.userId,
+      payout_account_id: data.accountId,
+      amount: data.amount,
+      net_amount: data.amount,
+      status: "pending",
+      description: data.description || "Saque solicitado",
+    };
+
     // Criar solicitação de payout
-    // @ts-expect-error - Suprime erro TS2589 (Type instantiation excessively deep) - Cast necessário devido à complexidade do tipo do Supabase
+    // @ts-ignore
     const result = await (supabase as any)
       .from("payouts")
-      .insert({
-        user_id: data.userId,
-        payout_account_id: data.accountId,
-        amount: data.amount,
-        net_amount: data.amount,
-        status: "pending",
-        description: data.description || "Saque solicitado",
-      })
+      .insert(payload)
       .select()
       .single();
 
