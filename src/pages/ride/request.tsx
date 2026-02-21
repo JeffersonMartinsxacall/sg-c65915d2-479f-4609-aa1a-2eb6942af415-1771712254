@@ -1,53 +1,54 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { SEO } from "@/components/SEO";
-import { Header } from "@/components/Header";
+import Head from "next/head";
+import { MapPin, Navigation, Clock, DollarSign, ArrowLeft, Bike, Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { motion } from "framer-motion";
-import { MapPin, Navigation, Car, Clock, DollarSign, Map as MapIcon } from "lucide-react";
-import { userService } from "@/services/userService";
-import { rideService } from "@/services/rideService";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { rideService } from "@/services/rideService";
+import { paymentService } from "@/services/paymentService";
+import { authService } from "@/services/authService";
 import { MapPicker } from "@/components/MapPicker";
+import { motion } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
 
-type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+type VehicleCategory = Database["public"]["Tables"]["ride_vehicle_categories"]["Row"];
 
 export default function RequestRide() {
   const router = useRouter();
   const { toast } = useToast();
-  const [user, setUser] = useState<Profile | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [useMap, setUseMap] = useState(true);
-
-  // Map mode
-  const [originAddress, setOriginAddress] = useState("");
-  const [originLat, setOriginLat] = useState(0);
-  const [originLng, setOriginLng] = useState(0);
-  const [destinationAddress, setDestinationAddress] = useState("");
-  const [destinationLat, setDestinationLat] = useState(0);
-  const [destinationLng, setDestinationLng] = useState(0);
-  const [distance, setDistance] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [estimatedPrice, setEstimatedPrice] = useState(0);
-
-  // Manual mode
-  const [manualOrigin, setManualOrigin] = useState("");
-  const [manualDestination, setManualDestination] = useState("");
-
-  const [notes, setNotes] = useState("");
+  
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [userId, setUserId] = useState<string | null>(null);
+  
+  // Step 1: Endereços
+  const [pickupAddress, setPickupAddress] = useState("");
+  const [pickupCoords, setPickupCoords] = useState<[number, number] | null>(null);
+  const [dropoffAddress, setDropoffAddress] = useState("");
+  const [dropoffCoords, setDropoffCoords] = useState<[number, number] | null>(null);
+  const [showPickupMap, setShowPickupMap] = useState(false);
+  const [showDropoffMap, setShowDropoffMap] = useState(false);
+  
+  // Step 2: Categorias de veículos
+  const [categories, setCategories] = useState<VehicleCategory[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<VehicleCategory | null>(null);
+  const [distance, setDistance] = useState<number>(0);
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [loadingPrices, setLoadingPrices] = useState(false);
+  
+  // Step 3: Confirmação
+  const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
-    checkUser();
+    checkAuth();
+    loadCategories();
   }, []);
 
-  async function checkUser() {
-    const profile = await userService.getCurrentProfile();
-    if (!profile) {
+  async function checkAuth() {
+    const user = await authService.getCurrentUser();
+    if (!user) {
       toast({
         title: "Autenticação necessária",
         description: "Faça login para solicitar uma corrida",
@@ -56,237 +57,481 @@ export default function RequestRide() {
       router.push("/");
       return;
     }
-    setUser(profile);
+    setUserId(user.id);
   }
 
-  function handleOriginSelect(address: string, lat: number, lng: number) {
-    setOriginAddress(address);
-    setOriginLat(lat);
-    setOriginLng(lng);
+  async function loadCategories() {
+    const cats = await rideService.getVehicleCategories();
+    setCategories(cats);
   }
 
-  function handleDestinationSelect(address: string, lat: number, lng: number) {
-    setDestinationAddress(address);
-    setDestinationLat(lat);
-    setDestinationLng(lng);
-  }
+  async function calculatePrices() {
+    if (!pickupCoords || !dropoffCoords || categories.length === 0) return;
 
-  function handleRouteCalculated(dist: number, dur: number, price: number) {
+    setLoadingPrices(true);
+    
+    // Calcular distância aproximada (em km)
+    const dist = calculateDistance(pickupCoords, dropoffCoords);
     setDistance(dist);
-    setDuration(dur);
-    setEstimatedPrice(price);
+
+    // Calcular preço para cada categoria
+    const newPrices: Record<string, number> = {};
+    for (const cat of categories) {
+      const price = await rideService.calculatePrice(cat.id, dist);
+      newPrices[cat.id] = price;
+    }
+    setPrices(newPrices);
+    setLoadingPrices(false);
   }
 
-  async function handleRequestRide(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user) return;
+  function calculateDistance(coord1: [number, number], coord2: [number, number]): number {
+    const R = 6371; // Raio da Terra em km
+    const dLat = ((coord2[0] - coord1[0]) * Math.PI) / 180;
+    const dLon = ((coord2[1] - coord1[1]) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((coord1[0] * Math.PI) / 180) *
+        Math.cos((coord2[0] * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
 
-    setIsLoading(true);
-
-    const cityId = user.city_id || "00000000-0000-0000-0000-000000000000";
-
-    const rideData = {
-      customer_id: user.id,
-      city_id: cityId,
-      vehicle_type: "car" as const,
-      status: "requested" as const,
-      pickup_address: useMap ? originAddress : manualOrigin,
-      dropoff_address: useMap ? destinationAddress : manualDestination,
-      estimated_price: useMap ? estimatedPrice : calculateManualPrice(),
-      notes: notes || null,
-      payment_method: "cash",
-      pickup_latitude: useMap ? originLat : 0,
-      pickup_longitude: useMap ? originLng : 0,
-      dropoff_latitude: useMap ? destinationLat : 0,
-      dropoff_longitude: useMap ? destinationLng : 0,
-      estimated_distance: useMap ? distance : null,
-      estimated_duration: useMap ? duration : null,
+  function getEstimatedTime(categoryName: string, distanceKm: number): number {
+    // Velocidade média estimada (km/h)
+    const speeds: Record<string, number> = {
+      "Moto": 35,
+      "Moto Confort": 32,
+      "Carro Economy": 28,
+      "Carro Premium": 30,
     };
+    const speed = speeds[categoryName] || 30;
+    return Math.ceil((distanceKm / speed) * 60); // Retorna minutos
+  }
 
-    const ride = await rideService.createRide(rideData);
-
-    if (ride) {
+  function handleStep1Next() {
+    if (!pickupAddress || !pickupCoords) {
       toast({
-        title: "Corrida solicitada! 🚗",
-        description: "Procurando motoristas disponíveis...",
-      });
-      router.push(`/ride/tracking/${ride.id}`);
-    } else {
-      toast({
-        title: "Erro ao solicitar corrida",
-        description: "Verifique se você selecionou uma cidade no perfil",
+        title: "Endereço de origem obrigatório",
+        description: "Selecione o local de partida no mapa",
         variant: "destructive",
       });
+      return;
     }
 
-    setIsLoading(false);
+    if (!dropoffAddress || !dropoffCoords) {
+      toast({
+        title: "Endereço de destino obrigatório",
+        description: "Selecione o local de destino no mapa",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    calculatePrices();
+    setStep(2);
   }
 
-  function calculateManualPrice() {
-    const basePrice = 5;
-    const pricePerKm = 2.5;
-    const estimatedDistance = Math.random() * 10 + 2;
-    return Math.round((basePrice + (estimatedDistance * pricePerKm)) * 100) / 100;
+  function handleStep2Next(category: VehicleCategory) {
+    setSelectedCategory(category);
+    setStep(3);
   }
 
-  const canSubmit = useMap 
-    ? originAddress && destinationAddress && estimatedPrice > 0
-    : manualOrigin && manualDestination;
+  async function handleConfirmRide() {
+    if (!userId || !selectedCategory || !pickupCoords || !dropoffCoords) return;
+
+    setIsCreating(true);
+
+    try {
+      const estimatedPrice = prices[selectedCategory.id] || 0;
+
+      const ride = await rideService.createRide({
+        customer_id: userId,
+        pickup_address: pickupAddress,
+        pickup_latitude: pickupCoords[0],
+        pickup_longitude: pickupCoords[1],
+        dropoff_address: dropoffAddress,
+        dropoff_latitude: dropoffCoords[0],
+        dropoff_longitude: dropoffCoords[1],
+        vehicle_type: selectedCategory.vehicle_type,
+        status: "requested",
+        estimated_price: estimatedPrice,
+        distance_km: distance,
+      });
+
+      if (!ride) {
+        throw new Error("Falha ao criar corrida");
+      }
+
+      // Criar transação de pagamento pendente
+      await paymentService.createTransaction({
+        user_id: userId,
+        amount: estimatedPrice,
+        type: "payment",
+        status: "pending",
+        description: `Corrida ${selectedCategory.category_name} - ${distance.toFixed(1)}km`,
+        order_id: ride.id,
+        service_type: "ride",
+      });
+
+      toast({
+        title: "✅ Corrida solicitada!",
+        description: "Procurando motorista disponível...",
+      });
+
+      router.push(`/ride/tracking/${ride.id}`);
+    } catch (error) {
+      console.error("Error creating ride:", error);
+      toast({
+        title: "Erro ao solicitar corrida",
+        description: "Tente novamente",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreating(false);
+    }
+  }
+
+  function getCategoryIcon(vehicleType: string) {
+    if (vehicleType === "motorcycle") return <Bike className="w-12 h-12" />;
+    if (vehicleType === "car") return <Car className="w-12 h-12" />;
+    return <Car className="w-12 h-12" />;
+  }
+
+  function getCategoryColor(categoryName: string) {
+    if (categoryName.includes("Moto")) return "from-orange-500 to-red-500";
+    if (categoryName.includes("Economy")) return "from-blue-500 to-cyan-500";
+    if (categoryName.includes("Premium")) return "from-purple-500 to-pink-500";
+    return "from-gray-500 to-gray-700";
+  }
 
   return (
     <>
-      <SEO
-        title="Solicitar Corrida - GoCar"
-        description="Solicite sua corrida de forma rápida e segura"
-      />
+      <Head>
+        <title>Solicitar Corrida - Gojek</title>
+      </Head>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
-        <Header
-          onLoginClick={() => router.push("/")}
-          onCitySelect={() => {}}
-        />
-
-        <main className="container max-w-2xl pb-24 pt-6 px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="mb-6">
-              <Button
-                variant="ghost"
-                onClick={() => router.back()}
-                className="mb-4"
-              >
-                ← Voltar
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
+        {/* Header */}
+        <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-40">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex items-center gap-4">
+              <Button variant="ghost" size="icon" onClick={() => router.push("/")}>
+                <ArrowLeft className="w-5 h-5" />
               </Button>
-              <h1 className="text-3xl font-black bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                Solicitar Corrida
-              </h1>
-              <p className="text-slate-600 mt-2">
-                Informe origem e destino para chamar um motorista
-              </p>
+              <div>
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                  Solicitar Corrida
+                </h1>
+                <p className="text-sm text-gray-600">
+                  {step === 1 && "Defina origem e destino"}
+                  {step === 2 && "Escolha seu veículo"}
+                  {step === 3 && "Confirme sua corrida"}
+                </p>
+              </div>
             </div>
+          </div>
+        </header>
 
-            <Card className="rounded-3xl shadow-lg border-0 overflow-hidden">
-              <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-white">
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                    <Car className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold">GoCar</h2>
-                    <p className="text-white/90 text-sm">Corridas confortáveis</p>
-                  </div>
+        <main className="container mx-auto px-4 py-8">
+          {/* Progress Bar */}
+          <div className="flex items-center justify-center gap-2 mb-8">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className="flex items-center gap-2">
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all ${
+                    s === step
+                      ? "bg-gradient-to-r from-blue-600 to-cyan-600 text-white scale-110"
+                      : s < step
+                      ? "bg-green-500 text-white"
+                      : "bg-gray-200 text-gray-500"
+                  }`}
+                >
+                  {s}
                 </div>
+                {s < 3 && (
+                  <div
+                    className={`w-12 h-1 rounded ${
+                      s < step ? "bg-green-500" : "bg-gray-200"
+                    }`}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Step 1: Endereços */}
+          {step === 1 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-2xl mx-auto space-y-6"
+            >
+              {/* Origem */}
+              <Card className="border-2 border-blue-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+                      <MapPin className="w-5 h-5 text-white" />
+                    </div>
+                    Origem
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Input
+                    placeholder="Digite o endereço de origem"
+                    value={pickupAddress}
+                    onChange={(e) => setPickupAddress(e.target.value)}
+                  />
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setShowPickupMap(!showPickupMap)}
+                  >
+                    <Navigation className="w-4 h-4 mr-2" />
+                    {pickupCoords ? "Alterar local no mapa" : "Selecionar no mapa"}
+                  </Button>
+                  {showPickupMap && (
+                    <MapPicker
+                      onLocationSelect={(coords, address) => {
+                        setPickupCoords(coords);
+                        if (address) setPickupAddress(address);
+                        setShowPickupMap(false);
+                      }}
+                      initialCoords={pickupCoords || undefined}
+                    />
+                  )}
+                  {pickupCoords && (
+                    <Badge variant="secondary" className="text-xs">
+                      ✓ Local selecionado
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Destino */}
+              <Card className="border-2 border-red-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
+                      <MapPin className="w-5 h-5 text-white" />
+                    </div>
+                    Destino
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Input
+                    placeholder="Digite o endereço de destino"
+                    value={dropoffAddress}
+                    onChange={(e) => setDropoffAddress(e.target.value)}
+                  />
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => setShowDropoffMap(!showDropoffMap)}
+                  >
+                    <Navigation className="w-4 h-4 mr-2" />
+                    {dropoffCoords ? "Alterar local no mapa" : "Selecionar no mapa"}
+                  </Button>
+                  {showDropoffMap && (
+                    <MapPicker
+                      onLocationSelect={(coords, address) => {
+                        setDropoffCoords(coords);
+                        if (address) setDropoffAddress(address);
+                        setShowDropoffMap(false);
+                      }}
+                      initialCoords={dropoffCoords || undefined}
+                    />
+                  )}
+                  {dropoffCoords && (
+                    <Badge variant="secondary" className="text-xs">
+                      ✓ Local selecionado
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Button
+                size="lg"
+                className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-6"
+                onClick={handleStep1Next}
+              >
+                Continuar
+              </Button>
+            </motion.div>
+          )}
+
+          {/* Step 2: Escolher Categoria */}
+          {step === 2 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-4xl mx-auto space-y-6"
+            >
+              <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-green-600" />
+                      <span className="font-medium truncate max-w-[200px]">{pickupAddress}</span>
+                    </div>
+                    <div className="text-gray-500">→</div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-red-600" />
+                      <span className="font-medium truncate max-w-[200px]">{dropoffAddress}</span>
+                    </div>
+                  </div>
+                  <p className="text-center mt-2 text-lg font-bold text-blue-600">
+                    {distance.toFixed(1)} km
+                  </p>
+                </CardContent>
+              </Card>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {loadingPrices ? (
+                  <div className="col-span-2 text-center py-12">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto" />
+                    <p className="mt-4 text-gray-600">Calculando preços...</p>
+                  </div>
+                ) : (
+                  categories.map((cat) => (
+                    <motion.div
+                      key={cat.id}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <Card
+                        className="cursor-pointer hover:shadow-xl transition-all border-2 hover:border-blue-400 h-full"
+                        onClick={() => handleStep2Next(cat)}
+                      >
+                        <CardHeader>
+                          <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${getCategoryColor(cat.category_name)} flex items-center justify-center text-white mb-4`}>
+                            {getCategoryIcon(cat.vehicle_type)}
+                          </div>
+                          <CardTitle className="text-center text-xl">
+                            {cat.category_name}
+                          </CardTitle>
+                          <CardDescription className="text-center">
+                            {cat.description}
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-center justify-between py-2 border-t">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock className="w-4 h-4" />
+                              <span>{getEstimatedTime(cat.category_name, distance)} min</span>
+                            </div>
+                            <div className="flex items-center gap-2 text-lg font-bold text-green-600">
+                              <DollarSign className="w-5 h-5" />
+                              <span>R$ {(prices[cat.id] || 0).toFixed(2)}</span>
+                            </div>
+                          </div>
+                          <Button className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700">
+                            Selecionar
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))
+                )}
               </div>
 
-              <CardContent className="p-6">
-                <form onSubmit={handleRequestRide} className="space-y-6">
-                  <Tabs defaultValue="map" onValueChange={(v) => setUseMap(v === "map")}>
-                    <TabsList className="grid w-full grid-cols-2 rounded-2xl p-1 bg-slate-100">
-                      <TabsTrigger value="map" className="rounded-xl font-bold">
-                        <MapIcon className="w-4 h-4 mr-2" />
-                        Com Mapa
-                      </TabsTrigger>
-                      <TabsTrigger value="manual" className="rounded-xl font-bold">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        Manual
-                      </TabsTrigger>
-                    </TabsList>
+              <Button variant="outline" size="lg" className="w-full" onClick={() => setStep(1)}>
+                Voltar
+              </Button>
+            </motion.div>
+          )}
 
-                    <TabsContent value="map" className="mt-6">
-                      <MapPicker
-                        onOriginSelect={handleOriginSelect}
-                        onDestinationSelect={handleDestinationSelect}
-                        onRouteCalculated={handleRouteCalculated}
-                      />
-                    </TabsContent>
-
-                    <TabsContent value="manual" className="mt-6 space-y-4">
-                      <div>
-                        <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                          <MapPin className="w-4 h-4 text-blue-600" />
-                          Origem
-                        </Label>
-                        <Input
-                          value={manualOrigin}
-                          onChange={(e) => setManualOrigin(e.target.value)}
-                          placeholder="De onde você está saindo?"
-                          required={!useMap}
-                          className="mt-2 h-12 rounded-2xl border-2"
-                        />
-                      </div>
-
-                      <div>
-                        <Label className="text-sm font-bold text-slate-700 flex items-center gap-2">
-                          <Navigation className="w-4 h-4 text-purple-600" />
-                          Destino
-                        </Label>
-                        <Input
-                          value={manualDestination}
-                          onChange={(e) => setManualDestination(e.target.value)}
-                          placeholder="Para onde você vai?"
-                          required={!useMap}
-                          className="mt-2 h-12 rounded-2xl border-2"
-                        />
-                      </div>
-                    </TabsContent>
-                  </Tabs>
-
-                  <div>
-                    <Label className="text-sm font-bold text-slate-700">
-                      Observações (opcional)
-                    </Label>
-                    <Input
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Ex: Porta verde, apartamento 301"
-                      className="mt-2 h-12 rounded-2xl border-2"
-                    />
+          {/* Step 3: Confirmação */}
+          {step === 3 && selectedCategory && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-2xl mx-auto space-y-6"
+            >
+              <Card className="border-2 border-blue-200">
+                <CardHeader>
+                  <CardTitle className="text-center text-2xl">Confirmar Corrida</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Veículo Selecionado */}
+                  <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl">
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${getCategoryColor(selectedCategory.category_name)} flex items-center justify-center text-white`}>
+                      {getCategoryIcon(selectedCategory.vehicle_type)}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-bold text-lg">{selectedCategory.category_name}</h3>
+                      <p className="text-sm text-gray-600">{selectedCategory.description}</p>
+                    </div>
                   </div>
 
-                  {estimatedPrice > 0 && useMap && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-4"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center">
-                            <DollarSign className="w-6 h-6 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-xs text-slate-600 font-medium">Preço Estimado</p>
-                            <p className="text-2xl font-black text-emerald-600">
-                              R$ {estimatedPrice.toFixed(2)}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="flex items-center gap-2 text-slate-600">
-                            <Clock className="w-4 h-4" />
-                            <span className="text-xs font-medium">~{Math.round(duration)} min</span>
-                          </div>
-                          <p className="text-xs text-slate-500 mt-1">
-                            {distance.toFixed(1)} km
-                          </p>
-                        </div>
+                  {/* Rota */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="w-5 h-5 text-white" />
                       </div>
-                    </motion.div>
-                  )}
+                      <div>
+                        <p className="text-xs text-gray-500">Origem</p>
+                        <p className="font-medium">{pickupAddress}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Destino</p>
+                        <p className="font-medium">{dropoffAddress}</p>
+                      </div>
+                    </div>
+                  </div>
 
-                  <Button
-                    type="submit"
-                    disabled={isLoading || !canSubmit}
-                    className="w-full h-14 rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-bold text-lg shadow-lg"
-                  >
-                    {isLoading ? "Solicitando..." : "Solicitar Corrida"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </motion.div>
+                  {/* Resumo */}
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Distância</span>
+                      <span className="font-bold">{distance.toFixed(1)} km</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Tempo Estimado</span>
+                      <span className="font-bold">
+                        {getEstimatedTime(selectedCategory.category_name, distance)} min
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t border-green-200">
+                      <span className="text-lg font-bold">Valor Total</span>
+                      <span className="text-2xl font-black text-green-600">
+                        R$ {(prices[selectedCategory.id] || 0).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Botões */}
+                  <div className="space-y-3">
+                    <Button
+                      size="lg"
+                      className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold py-6"
+                      onClick={handleConfirmRide}
+                      disabled={isCreating}
+                    >
+                      {isCreating ? "Solicitando..." : "Confirmar e Solicitar"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      className="w-full"
+                      onClick={() => setStep(2)}
+                      disabled={isCreating}
+                    >
+                      Voltar
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
         </main>
       </div>
     </>

@@ -43,8 +43,10 @@ export const rideService = {
   
   async calculatePrice(categoryId: string, distanceKm: number): Promise<number> {
     const { data, error } = await supabase.rpc("calculate_ride_price", {
-      category_id: categoryId,
+      category_id_param: categoryId,
       distance_km: distanceKm,
+      duration_minutes: Math.ceil(distanceKm * 2), // Estimativa simples: 2 min por km
+      surge_multiplier_param: 1.0
     });
 
     if (error) {
@@ -52,7 +54,7 @@ export const rideService = {
       return 0;
     }
 
-    return data || 0;
+    return Number(data) || 0;
   },
 
   // ===== CORRIDAS =====
@@ -102,7 +104,7 @@ export const rideService = {
     return data || [];
   },
 
-  async getAvailableRides(cityId?: string, vehicleType?: string): Promise<Ride[]> {
+  async getAvailableRides(cityId?: string, vehicleType?: Database["public"]["Enums"]["vehicle_type"]): Promise<Ride[]> {
     let query = supabase
       .from("rides")
       .select("*")
