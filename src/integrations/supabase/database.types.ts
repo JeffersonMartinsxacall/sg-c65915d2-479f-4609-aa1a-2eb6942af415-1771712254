@@ -3741,9 +3741,14 @@ export type Database = {
           description: string | null
           doors: number | null
           features: string[] | null
+          fipe_code: string | null
+          fipe_difference_percent: number | null
+          fipe_price: number | null
           fuel_type: string | null
           id: string
           images: string[] | null
+          inspection_score: number | null
+          inspection_status: string | null
           is_negotiable: boolean | null
           license_plate: string | null
           listing_type: string
@@ -3775,9 +3780,14 @@ export type Database = {
           description?: string | null
           doors?: number | null
           features?: string[] | null
+          fipe_code?: string | null
+          fipe_difference_percent?: number | null
+          fipe_price?: number | null
           fuel_type?: string | null
           id?: string
           images?: string[] | null
+          inspection_score?: number | null
+          inspection_status?: string | null
           is_negotiable?: boolean | null
           license_plate?: string | null
           listing_type: string
@@ -3809,9 +3819,14 @@ export type Database = {
           description?: string | null
           doors?: number | null
           features?: string[] | null
+          fipe_code?: string | null
+          fipe_difference_percent?: number | null
+          fipe_price?: number | null
           fuel_type?: string | null
           id?: string
           images?: string[] | null
+          inspection_score?: number | null
+          inspection_status?: string | null
           is_negotiable?: boolean | null
           license_plate?: string | null
           listing_type?: string
@@ -4543,6 +4558,10 @@ export type Database = {
       }
       increment_doctor_trust: {
         Args: { p_crm: string; p_uf: string }
+        Returns: undefined
+      }
+      increment_listing_views: {
+        Args: { listing_id: string }
         Returns: undefined
       }
       validate_creci_format: {
