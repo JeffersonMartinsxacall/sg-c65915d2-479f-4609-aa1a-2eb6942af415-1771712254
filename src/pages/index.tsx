@@ -241,14 +241,12 @@ export default function Home() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => {
-                    if (!selectedCity) {
-                      setShowCitySelector(true);
+                    if (service.slug === "ride-car") {
+                      router.push("/ride/request");
+                    } else if (service.slug === "food") {
+                      router.push("/food");
                     } else {
-                      if (service.slug === "ride-car") {
-                        router.push("/ride/request");
-                      } else {
-                        router.push(`/services/${service.slug}`);
-                      }
+                      router.push(`/services/${service.slug}`);
                     }
                   }}
                   className="cursor-pointer"

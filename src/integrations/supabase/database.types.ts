@@ -873,13 +873,17 @@ export type Database = {
           created_at: string | null
           delivery_fee: number | null
           delivery_time: string | null
+          delivery_time_max: number | null
+          delivery_time_min: number | null
           description: string | null
           email: string | null
           estimated_delivery_time: number | null
           id: string
           image_url: string | null
           is_active: boolean | null
+          is_open: boolean | null
           latitude: number | null
+          logo_url: string | null
           longitude: number | null
           minimum_order: number | null
           name: string
@@ -887,6 +891,7 @@ export type Database = {
           owner_id: string
           phone: string | null
           rating: number | null
+          rating_count: number | null
           slug: string | null
           status: string | null
           total_reviews: number | null
@@ -899,13 +904,17 @@ export type Database = {
           created_at?: string | null
           delivery_fee?: number | null
           delivery_time?: string | null
+          delivery_time_max?: number | null
+          delivery_time_min?: number | null
           description?: string | null
           email?: string | null
           estimated_delivery_time?: number | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_open?: boolean | null
           latitude?: number | null
+          logo_url?: string | null
           longitude?: number | null
           minimum_order?: number | null
           name: string
@@ -913,6 +922,7 @@ export type Database = {
           owner_id: string
           phone?: string | null
           rating?: number | null
+          rating_count?: number | null
           slug?: string | null
           status?: string | null
           total_reviews?: number | null
@@ -925,13 +935,17 @@ export type Database = {
           created_at?: string | null
           delivery_fee?: number | null
           delivery_time?: string | null
+          delivery_time_max?: number | null
+          delivery_time_min?: number | null
           description?: string | null
           email?: string | null
           estimated_delivery_time?: number | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_open?: boolean | null
           latitude?: number | null
+          logo_url?: string | null
           longitude?: number | null
           minimum_order?: number | null
           name?: string
@@ -939,6 +953,7 @@ export type Database = {
           owner_id?: string
           phone?: string | null
           rating?: number | null
+          rating_count?: number | null
           slug?: string | null
           status?: string | null
           total_reviews?: number | null
