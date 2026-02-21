@@ -415,18 +415,18 @@ export default function FreightDriverDashboard() {
                         )}
 
                         <div className="flex gap-2 text-sm">
-                          {freight.weight && (
+                          {freight.total_weight && (
                             <Badge variant="outline" className="flex items-center gap-1">
                               <Weight className="w-3 h-3" />
-                              {freight.weight}kg
+                              {freight.total_weight}kg
                             </Badge>
                           )}
-                          {freight.helpers_needed && (
+                          {freight.helpers_count > 0 && (
                             <Badge variant="outline">
-                              {freight.helpers_needed} ajudante(s)
+                              {freight.helpers_count} ajudante(s)
                             </Badge>
                           )}
-                          {freight.requires_assembly && (
+                          {freight.needs_assembly && (
                             <Badge variant="outline">Montagem necessária</Badge>
                           )}
                         </div>

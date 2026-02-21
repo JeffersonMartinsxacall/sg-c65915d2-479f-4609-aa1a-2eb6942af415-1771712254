@@ -180,6 +180,9 @@ export default function FreightRequest() {
     setIsCreating(true);
 
     try {
+      // Gera um número de requisição simples (no futuro virá do backend)
+      const requestNumber = `FR-${Date.now().toString().slice(-6)}`;
+
       await freightService.createFreightRequest({
         pickupAddress,
         pickupLat: pickupCoords.lat,
@@ -197,9 +200,10 @@ export default function FreightRequest() {
         hasElevatorDelivery,
         needsDisassembly,
         needsAssembly,
-        helpers,
+        helpersCount: helpers, // Mapeando helpers -> helpersCount
         specialInstructions,
         items,
+        requestNumber // Campo obrigatório
       });
 
       toast({

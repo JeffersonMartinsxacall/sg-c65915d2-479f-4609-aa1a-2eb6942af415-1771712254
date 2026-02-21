@@ -113,8 +113,9 @@ export const freightService = {
     hasElevatorDelivery?: boolean;
     needsDisassembly?: boolean;
     needsAssembly?: boolean;
-    helpers?: number;
+    helpersCount?: number; // Corrigido de helpers para helpersCount
     specialInstructions?: string;
+    requestNumber: string; // Campo obrigatório
     items: Array<{
       name: string;
       quantity: number;
@@ -153,7 +154,7 @@ export const freightService = {
         distanceKm: distance,
         volumeM3: request.totalVolume,
         weightKg: request.totalWeight,
-        helpers: request.helpers,
+        helpers: request.helpersCount,
         needsDisassembly: request.needsDisassembly,
         needsAssembly: request.needsAssembly
       });
@@ -181,7 +182,7 @@ export const freightService = {
           has_elevator_delivery: request.hasElevatorDelivery,
           needs_disassembly: request.needsDisassembly,
           needs_assembly: request.needsAssembly,
-          helpers_needed: request.helpers,
+          helpers_count: request.helpersCount || 0, // Mapeando para helpers_count do banco
           special_instructions: request.specialInstructions,
           estimated_distance: distance,
           estimated_price: estimatedPrice,
