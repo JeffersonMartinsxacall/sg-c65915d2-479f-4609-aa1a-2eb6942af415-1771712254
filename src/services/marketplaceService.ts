@@ -591,9 +591,10 @@ export const categoryService = {
 
 export const reviewService = {
   // Buscar reviews do produto
-  async getProductReviews(productId: string) {
+  async getProductReviews(productId: string): Promise<any[]> {
     try {
-      const { data, error } = await supabase
+      // Usando any para quebrar a recursividade de tipos do Supabase
+      const result = await supabase
         .from("product_reviews")
         .select(`
           *,
@@ -603,8 +604,8 @@ export const reviewService = {
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
-      return data || [];
+      if (result.error) throw result.error;
+      return result.data || [];
     } catch (error) {
       console.error("Error fetching product reviews:", error);
       throw error;
@@ -618,9 +619,9 @@ export const reviewService = {
     rating: number;
     comment?: string;
     images?: string[];
-  }) {
+  }): Promise<any> {
     try {
-      const { data: review, error } = await supabase
+      const result = await supabase
         .from("product_reviews")
         .insert({
           user_id: data.userId,
@@ -633,8 +634,8 @@ export const reviewService = {
         .select()
         .single();
 
-      if (error) throw error;
-      return review;
+      if (result.error) throw result.error;
+      return result.data;
     } catch (error) {
       console.error("Error creating review:", error);
       throw error;
