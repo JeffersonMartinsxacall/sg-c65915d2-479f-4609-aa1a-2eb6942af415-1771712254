@@ -1,16 +1,17 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { 
-  MapPin, 
-  Bell, 
-  Search, 
-  Home as HomeIcon, 
-  ShoppingBag, 
+  MapPin,
+  Bell,
+  Search,
+  Home as HomeIcon,
+  ShoppingBag,
   User,
   Ticket,
   Star,
   Package,
-  Receipt
+  Receipt,
+  Wallet
 } from "lucide-react";
 import { ServiceCard } from "@/components/ServiceCard";
 import { PromoCarousel } from "@/components/PromoCarousel";
@@ -22,6 +23,20 @@ export default function Home() {
 
   const mainServices = [
     {
+      id: "ride",
+      name: "Corridas",
+      icon: "🚗",
+      color: "bg-gradient-to-br from-gray-900 to-gray-700",
+      path: "/ride/request"
+    },
+    {
+      id: "moto",
+      name: "Mototáxi",
+      icon: "🏍️",
+      color: "bg-gradient-to-br from-orange-600 to-red-600",
+      path: "/ride/request"
+    },
+    {
       id: "food",
       name: "Restaurantes",
       icon: "🍔",
@@ -29,11 +44,11 @@ export default function Home() {
       path: "/food"
     },
     {
-      id: "market",
+      id: "grocery",
       name: "Mercado",
       icon: "🛒",
       color: "bg-gradient-to-br from-green-500 to-emerald-500",
-      path: "/services/shop"
+      path: "/food"
     },
     {
       id: "pharmacy",
@@ -43,24 +58,17 @@ export default function Home() {
       path: "/pharmacy"
     },
     {
-      id: "drinks",
-      name: "Bebidas",
-      icon: "🥤",
-      color: "bg-gradient-to-br from-purple-500 to-indigo-500",
-      path: "/services/shop"
+      id: "freight",
+      name: "Entregas",
+      icon: "📦",
+      color: "bg-gradient-to-br from-indigo-600 to-purple-600",
+      path: "/freight/request"
     },
     {
-      id: "ride",
-      name: "Corridas",
-      icon: "🚗",
-      color: "bg-gradient-to-br from-gray-800 to-gray-900",
-      path: "/ride/request"
-    },
-    {
-      id: "shopping",
+      id: "marketplace",
       name: "Shopping",
       icon: "🎁",
-      color: "bg-gradient-to-br from-orange-500 to-red-500",
+      color: "bg-gradient-to-br from-pink-500 to-rose-500",
       path: "/marketplace"
     },
     {
@@ -68,14 +76,35 @@ export default function Home() {
       name: "Serviços",
       icon: "🔧",
       color: "bg-gradient-to-br from-yellow-500 to-orange-500",
-      path: "/services/on-demand"
+      path: "/services"
     },
     {
-      id: "freight",
-      name: "Entregas",
-      icon: "📦",
-      color: "bg-gradient-to-br from-indigo-600 to-purple-600",
-      path: "/freight/request"
+      id: "real-estate",
+      name: "Imóveis",
+      icon: "🏠",
+      color: "bg-gradient-to-br from-teal-500 to-cyan-600",
+      path: "/real-estate"
+    },
+    {
+      id: "vehicles",
+      name: "Veículos",
+      icon: "🚙",
+      color: "bg-gradient-to-br from-slate-600 to-gray-700",
+      path: "/vehicles"
+    },
+    {
+      id: "drinks",
+      name: "Bebidas",
+      icon: "🥤",
+      color: "bg-gradient-to-br from-purple-500 to-indigo-500",
+      path: "/food"
+    },
+    {
+      id: "pets",
+      name: "Pet Shop",
+      icon: "🐾",
+      color: "bg-gradient-to-br from-amber-500 to-yellow-600",
+      path: "/marketplace"
     }
   ];
 
@@ -85,21 +114,24 @@ export default function Home() {
       time: "25-35 min",
       rating: "4.8",
       category: "Pizzaria • Italiana",
-      image: "🍕"
+      image: "🍕",
+      path: "/food"
     },
     {
       name: "McDonald's",
       time: "15-25 min",
       rating: "4.6",
       category: "Lanches • Fast Food",
-      image: "🍟"
+      image: "🍟",
+      path: "/food"
     },
     {
       name: "Starbucks",
       time: "10-20 min",
       rating: "4.9",
       category: "Café • Bebidas",
-      image: "☕"
+      image: "☕",
+      path: "/food"
     }
   ];
 
@@ -159,10 +191,11 @@ export default function Home() {
               delay={0.05}
             />
             <QuickAction 
-              icon={Package}
-              label="Favoritos"
-              color="text-orange-600"
-              bgColor="bg-orange-50"
+              icon={Wallet}
+              label="Carteira"
+              color="text-green-600"
+              bgColor="bg-green-50"
+              onClick={() => router.push("/payment/wallet")}
               delay={0.1}
             />
             <QuickAction 
@@ -177,7 +210,7 @@ export default function Home() {
 
           {/* Services Grid */}
           <div>
-            <h2 className="text-lg font-bold text-gray-900 mb-3">Serviços</h2>
+            <h2 className="text-lg font-bold text-gray-900 mb-3">Todos os Serviços</h2>
             <div className="grid grid-cols-4 gap-3">
               {mainServices.map((service, index) => (
                 <ServiceCard
@@ -202,7 +235,12 @@ export default function Home() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-bold text-gray-900">Seus Favoritos</h2>
-              <button className="text-sm font-semibold text-primary">Ver todos</button>
+              <button 
+                onClick={() => router.push("/food")}
+                className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+              >
+                Ver todos
+              </button>
             </div>
             <div className="grid grid-cols-1 gap-3">
               {favorites.map((favorite, index) => (
@@ -213,7 +251,7 @@ export default function Home() {
                   rating={favorite.rating}
                   category={favorite.category}
                   image={favorite.image}
-                  onClick={() => router.push("/food")}
+                  onClick={() => router.push(favorite.path)}
                   delay={index * 0.1}
                 />
               ))}
@@ -247,11 +285,17 @@ export default function Home() {
                 <HomeIcon className="w-6 h-6" />
                 <span className="text-xs font-medium">Início</span>
               </button>
-              <button className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500 hover:text-gray-700 transition-colors">
+              <button 
+                onClick={() => router.push("/services")}
+                className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500 hover:text-gray-700 transition-colors"
+              >
                 <Search className="w-6 h-6" />
                 <span className="text-xs font-medium">Busca</span>
               </button>
-              <button className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500 hover:text-gray-700 transition-colors">
+              <button 
+                onClick={() => router.push("/dashboard")}
+                className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500 hover:text-gray-700 transition-colors"
+              >
                 <ShoppingBag className="w-6 h-6" />
                 <span className="text-xs font-medium">Pedidos</span>
               </button>
