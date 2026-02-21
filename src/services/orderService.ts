@@ -22,7 +22,7 @@ export const orderService = {
     return data;
   },
 
-  async getUserOrders(userId: string) {
+  async getUserOrders(userId: string): Promise<Order[]> {
     const { data, error } = await supabase
       .from("orders")
       .select("*")
@@ -34,10 +34,10 @@ export const orderService = {
       return [];
     }
 
-    return data || [];
+    return (data || []) as Order[];
   },
 
-  async getProviderOrders(providerId: string) {
+  async getProviderOrders(providerId: string): Promise<Order[]> {
     const { data, error } = await supabase
       .from("orders")
       .select("*")
@@ -49,10 +49,10 @@ export const orderService = {
       return [];
     }
 
-    return data || [];
+    return (data || []) as Order[];
   },
 
-  async getCityOrders(cityId: string) {
+  async getCityOrders(cityId: string): Promise<Order[]> {
     const { data, error } = await supabase
       .from("orders")
       .select("*")
@@ -64,7 +64,7 @@ export const orderService = {
       return [];
     }
 
-    return data || [];
+    return (data || []) as Order[];
   },
 
   async updateOrderStatus(orderId: string, status: OrderStatus): Promise<boolean> {
