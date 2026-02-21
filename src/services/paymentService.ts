@@ -533,9 +533,9 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const result = await (supabase as any)
+    // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
+    const sb: any = supabase;
+    const result = await sb
       .from("payout_accounts")
       .insert(payload)
       .select()
@@ -601,10 +601,9 @@ export const payoutService = {
       description: data.description || "Saque solicitado",
     };
 
-    // Criar solicitação de payout
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const result = await (supabase as any)
+    // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
+    const sb: any = supabase;
+    const result = await sb
       .from("payouts")
       .insert(payload)
       .select()
