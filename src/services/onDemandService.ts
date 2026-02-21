@@ -522,7 +522,7 @@ export const serviceBookings = {
       .eq("provider_id", providerId);
 
     if (status) {
-      // @ts-ignore - Status type compatibility
+      // @ts-expect-error - Status type compatibility with DB enum
       query = query.eq("status", status);
     }
 
