@@ -197,7 +197,7 @@ export default function RealEstatePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      <Header />
+      <Header onLoginClick={() => {}} onCitySelect={() => {}} />
       
       <main className="container mx-auto px-4 py-8 mt-20">
         {/* Cabeçalho */}
@@ -493,9 +493,9 @@ export default function RealEstatePage() {
                 <Card className="overflow-hidden hover:shadow-xl transition-shadow">
                   {/* Imagem */}
                   <div className="relative h-48 bg-gradient-to-br from-blue-100 to-purple-100">
-                    {property.images && property.images.length > 0 ? (
+                    {property.image_urls && property.image_urls.length > 0 ? (
                       <img
-                        src={property.images[0]}
+                        src={property.image_urls[0]}
                         alt={property.title}
                         className="w-full h-full object-cover"
                       />
@@ -579,9 +579,9 @@ export default function RealEstatePage() {
                         {mode === "daily" && formatPrice(property.rent_price_daily, "daily")}
                       </div>
                       
-                      {mode === "rent" && property.condo_fee && (
+                      {mode === "rent" && property.condominium_fee && (
                         <div className="text-sm text-gray-500 mt-1">
-                          + Condomínio: {formatPrice(property.condo_fee, "rent")}
+                          + Condomínio: {formatPrice(property.condominium_fee, "rent")}
                         </div>
                       )}
                     </div>
