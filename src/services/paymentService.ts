@@ -510,9 +510,11 @@ export const payoutAccountService = {
     email?: string;
     isDefault?: boolean;
   }): Promise<any> {
+    const db: any = supabase;
+
     // Se marcar como padrão, desmarcar outras
     if (data.isDefault) {
-      await (supabase as any)
+      await db
         .from("payout_accounts")
         .update({ is_default: false })
         .eq("user_id", data.userId);
@@ -533,16 +535,14 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
-    // Cast forçado para evitar erro de instanciação profunda (TS2589)
-    // @ts-ignore
-    const { data: account, error } = await (supabase as any)
+    const result: any = await db
       .from("payout_accounts")
       .insert(payload)
       .select()
       .single();
 
-    if (error) throw error;
-    return account;
+    if (result.error) throw result.error;
+    return result.data;
   },
 
   // Listar contas
@@ -586,6 +586,8 @@ export const payoutService = {
     amount: number;
     description?: string;
   }): Promise<any> {
+    const db: any = supabase;
+
     // Verificar saldo disponível na carteira
     const balance = await walletService.getBalance(data.userId);
     if (balance < data.amount) {
@@ -601,15 +603,14 @@ export const payoutService = {
       description: data.description || "Saque solicitado",
     };
 
-    // Usar cast 'as any' no payload para evitar erro de instanciação profunda (TS2589)
-    // @ts-ignore
-    const { data: payout, error } = await (supabase as any)
+    const result: any = await db
       .from("payouts")
       .insert(payload)
       .select()
       .single();
 
-    if (error) throw error;
+    if (result.error) throw result.error;
+    const payout = result.data;
 
     // Debitar da carteira
     await walletService.debit({
