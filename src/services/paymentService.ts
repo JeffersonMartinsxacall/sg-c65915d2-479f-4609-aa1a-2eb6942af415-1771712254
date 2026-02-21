@@ -518,8 +518,9 @@ export const payoutAccountService = {
         .eq("user_id", data.userId);
     }
 
-    const { data: account, error } = await supabase
-      .from("payout_accounts")
+    // Cast 'as any' na tabela para evitar erro de tipagem profunda
+    const { data: account, error } = await (supabase
+      .from("payout_accounts") as any)
       .insert({
         user_id: data.userId,
         account_type: data.accountType,
@@ -533,7 +534,7 @@ export const payoutAccountService = {
         email: data.email,
         is_default: data.isDefault || false,
         verified_at: null,
-      } as any)
+      })
       .select()
       .single();
 
@@ -589,8 +590,9 @@ export const payoutService = {
     }
 
     // Criar solicitação de payout
-    const { data: payout, error } = await supabase
-      .from("payouts")
+    // Cast 'as any' na tabela para evitar erro de tipagem profunda
+    const { data: payout, error } = await (supabase
+      .from("payouts") as any)
       .insert({
         user_id: data.userId,
         payout_account_id: data.accountId,
@@ -598,7 +600,7 @@ export const payoutService = {
         net_amount: data.amount, // Sem taxa por enquanto
         status: "pending",
         description: data.description || "Saque solicitado",
-      } as any)
+      })
       .select()
       .single();
 
