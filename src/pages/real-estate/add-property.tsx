@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/supabase/client";
 
 type PropertyType = Database["public"]["Enums"]["property_type"];
 type GuaranteeType = Database["public"]["Enums"]["guarantee_type"];
@@ -90,7 +91,7 @@ export default function AddPropertyPage() {
   const amenitiesOptions = [
     "pool", "gym", "playground", "party_room", "sports_court",
     "sauna", "barbecue", "garden", "elevator", "security_24h",
-    "concierge", "bike_rack", "coworking", "pet_area", "playground"
+    "concierge", "bike_rack", "coworking", "pet_area", "playroom"
   ];
   
   const amenitiesLabels: Record<string, string> = {
@@ -108,7 +109,7 @@ export default function AddPropertyPage() {
     bike_rack: "Bicicletário",
     coworking: "Coworking",
     pet_area: "Pet Place",
-    playground: "Brinquedoteca"
+    playroom: "Brinquedoteca"
   };
   
   // Imagens
@@ -195,8 +196,20 @@ export default function AddPropertyPage() {
     setLoading(true);
 
     try {
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        toast({
+          title: "Erro de autenticação",
+          description: "Você precisa estar logado para cadastrar um imóvel.",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const propertyData = {
         city_id: "1", // TODO: pegar do contexto
+        owner_id: user.id,
         agency_id: null, // TODO: pegar da sessão
         title,
         description,
