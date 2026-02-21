@@ -22,12 +22,12 @@ export const orderService = {
   },
 
   async getUserOrders(userId: string): Promise<Order[]> {
-    // Casting to any to avoid "Type instantiation is excessively deep" error
-    const { data, error } = await (supabase
+    // Casting supabase to any to completely bypass deep type instantiation
+    const { data, error } = await (supabase as any)
       .from("orders")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false }) as any);
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching user orders:", error);
@@ -38,12 +38,12 @@ export const orderService = {
   },
 
   async getProviderOrders(providerId: string): Promise<Order[]> {
-    // Casting to any to avoid "Type instantiation is excessively deep" error
-    const { data, error } = await (supabase
+    // Casting supabase to any to completely bypass deep type instantiation
+    const { data, error } = await (supabase as any)
       .from("orders")
       .select("*")
       .eq("provider_id", providerId)
-      .order("created_at", { ascending: false }) as any);
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching provider orders:", error);
@@ -54,12 +54,12 @@ export const orderService = {
   },
 
   async getCityOrders(cityId: string): Promise<Order[]> {
-    // Casting to any to avoid "Type instantiation is excessively deep" error
-    const { data, error } = await (supabase
+    // Casting supabase to any to completely bypass deep type instantiation
+    const { data, error } = await (supabase as any)
       .from("orders")
       .select("*")
       .eq("city_id", cityId)
-      .order("created_at", { ascending: false }) as any);
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error("Error fetching city orders:", error);
