@@ -132,12 +132,22 @@ export default function DriverDashboard() {
       // Buscar pedidos prontos para entrega (status = "ready" e sem entregador)
       const ordersData = await foodService.getAvailableDeliveries() as any;
       const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
-      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
-        ...order,
-        items: Array.isArray(order.items) ? order.items : [],
-        restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
-        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
-      }));
+      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
+        return {
+          id: order.id,
+          order_number: order.order_number,
+          restaurant_id: order.restaurant_id,
+          customer_id: order.customer_id,
+          items: Array.isArray(order.items) ? order.items : [],
+          total: order.total,
+          delivery_address: order.delivery_address,
+          delivery_instructions: order.delivery_instructions,
+          status: order.status,
+          created_at: order.created_at,
+          restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
+          profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+        };
+      });
       setAvailableOrders(typedOrders);
     } catch (error) {
       console.error("Error loading available orders:", error);
@@ -162,12 +172,22 @@ export default function DriverDashboard() {
       if (error) throw error;
 
       const rawOrders: any[] = (data as any[] || []) as any[];
-      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
-        ...order,
-        items: Array.isArray(order.items) ? order.items : [],
-        restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
-        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
-      }));
+      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
+        return {
+          id: order.id,
+          order_number: order.order_number,
+          restaurant_id: order.restaurant_id,
+          customer_id: order.customer_id,
+          items: Array.isArray(order.items) ? order.items : [],
+          total: order.total,
+          delivery_address: order.delivery_address,
+          delivery_instructions: order.delivery_instructions,
+          status: order.status,
+          created_at: order.created_at,
+          restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
+          profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+        };
+      });
 
       setMyDeliveries(typedOrders);
     } catch (error) {

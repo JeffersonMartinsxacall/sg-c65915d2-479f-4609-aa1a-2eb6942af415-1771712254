@@ -193,11 +193,22 @@ export default function RestaurantDashboard() {
       const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any;
       // Conversão forçada de tipos para compatibilidade com Json
       const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
-      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => ({
-        ...order,
-        items: Array.isArray(order.items) ? order.items : [],
-        profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
-      }));
+      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
+        return {
+          id: order.id,
+          order_number: order.order_number,
+          customer_id: order.customer_id,
+          items: Array.isArray(order.items) ? order.items : [],
+          subtotal: order.subtotal,
+          delivery_fee: order.delivery_fee,
+          total: order.total,
+          delivery_address: order.delivery_address,
+          delivery_instructions: order.delivery_instructions,
+          status: order.status,
+          created_at: order.created_at,
+          profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
+        };
+      });
       setOrders(typedOrders);
     } catch (error) {
       console.error("Error loading orders:", error);
@@ -211,17 +222,19 @@ export default function RestaurantDashboard() {
       const itemsData: any = await foodService.getMenuItems(restaurant.id);
       // Garantir que todos os campos obrigatórios estejam presentes
       const rawItems: any[] = (Array.isArray(itemsData) ? itemsData : []) as any[];
-      const typedItems: MenuItem[] = rawItems.map((item: any) => ({
-        id: item.id,
-        name: item.name,
-        description: item.description,
-        price: item.price,
-        image_url: item.image_url,
-        is_available: item.is_available ?? true,
-        is_featured: item.is_featured ?? false,
-        category_id: item.category_id,
-        preparation_time: item.preparation_time
-      }));
+      const typedItems: MenuItem[] = rawItems.map((item: any) => {
+        return {
+          id: item.id,
+          name: item.name,
+          description: item.description,
+          price: item.price,
+          image_url: item.image_url,
+          is_available: item.is_available ?? true,
+          is_featured: item.is_featured ?? false,
+          category_id: item.category_id,
+          preparation_time: item.preparation_time
+        };
+      });
       setMenuItems(typedItems);
     } catch (error) {
       console.error("Error loading menu items:", error);
