@@ -1,41 +1,19 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { authService } from "@/services/authService";
 import {
   MapPin,
   Bell,
   Search,
   Home as HomeIcon,
   ShoppingBag,
-  Gift,
   User
 } from "lucide-react";
 
 export default function Home() {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
-  const [currentCity, setCurrentCity] = useState("São Paulo, SP");
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    console.log("Home component mounted");
-    checkAuth();
-  }, []);
-
-  async function checkAuth() {
-    try {
-      console.log("Checking auth...");
-      const currentUser = await authService.getCurrentUser();
-      console.log("Current user:", currentUser);
-      setUser(currentUser);
-    } catch (error) {
-      console.error("Auth error:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  console.log("Home component rendering - no auth check");
 
   const mainServices = [
     {
@@ -96,19 +74,6 @@ export default function Home() {
     }
   ];
 
-  console.log("Rendering Home, isLoading:", isLoading);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Carregando...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <Head>
@@ -123,7 +88,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-primary" />
-                <span className="text-sm font-semibold">{currentCity}</span>
+                <span className="text-sm font-semibold">São Paulo, SP</span>
               </div>
               <Bell className="w-5 h-5 text-gray-700" />
             </div>
@@ -134,7 +99,7 @@ export default function Home() {
           {/* Saudação */}
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-gray-900 mb-1">
-              Olá{user ? `, ${user.email?.split('@')[0]}` : ''}! 👋
+              Olá! 👋
             </h1>
             <p className="text-gray-600">O que você precisa hoje?</p>
           </div>
@@ -190,11 +155,11 @@ export default function Home() {
                 <span className="text-xs font-medium">Pedidos</span>
               </button>
               <button 
-                onClick={() => user ? router.push("/dashboard") : null}
+                onClick={() => router.push("/dashboard")}
                 className="flex flex-col items-center gap-1 py-2 px-4 text-gray-500"
               >
                 <User className="w-6 h-6" />
-                <span className="text-xs font-medium">{user ? "Perfil" : "Entrar"}</span>
+                <span className="text-xs font-medium">Perfil</span>
               </button>
             </div>
           </div>
