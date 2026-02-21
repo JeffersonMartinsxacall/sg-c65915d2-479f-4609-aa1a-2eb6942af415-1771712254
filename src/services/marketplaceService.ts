@@ -28,7 +28,7 @@ export const storeService = {
     postalCode?: string;
     businessType?: "individual" | "company";
     cpfCnpj?: string;
-  }) {
+  }): Promise<any> {
     const { data: store, error } = await supabase
       .from("stores")
       .insert({
@@ -59,7 +59,7 @@ export const storeService = {
   },
 
   // Buscar loja por ID
-  async getById(storeId: string) {
+  async getById(storeId: string): Promise<any> {
     const { data, error } = await supabase
       .from("stores")
       .select(`
@@ -76,7 +76,7 @@ export const storeService = {
   },
 
   // Buscar loja por slug
-  async getBySlug(slug: string) {
+  async getBySlug(slug: string): Promise<any> {
     const { data, error } = await supabase
       .from("stores")
       .select(`
@@ -93,7 +93,7 @@ export const storeService = {
   },
 
   // Buscar lojas do usuário
-  async getUserStores(userId: string) {
+  async getUserStores(userId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("stores")
       .select(`
@@ -115,7 +115,7 @@ export const storeService = {
     searchQuery?: string;
     limit?: number;
     offset?: number;
-  }) {
+  }): Promise<any[]> {
     let query = supabase
       .from("stores")
       .select(`
@@ -151,7 +151,7 @@ export const storeService = {
   },
 
   // Atualizar loja
-  async update(storeId: string, data: Partial<Store>) {
+  async update(storeId: string, data: Partial<Store>): Promise<any> {
     const { data: store, error } = await supabase
       .from("stores")
       .update(data)
@@ -175,7 +175,7 @@ export const storeVerification = {
     documentType: "cpf" | "cnpj" | "id_front" | "id_back" | "proof_of_address" | "business_license" | "bank_account";
     documentNumber?: string;
     documentUrl: string;
-  }) {
+  }): Promise<any> {
     const { data: verification, error } = await supabase
       .from("store_verification_documents")
       .insert({
@@ -193,7 +193,7 @@ export const storeVerification = {
   },
 
   // Buscar documentos da loja
-  async getByStore(storeId: string) {
+  async getByStore(storeId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("store_verification_documents")
       .select("*")
@@ -229,7 +229,7 @@ export const productService = {
     specifications?: Record<string, string>;
     hasWarranty?: boolean;
     warrantyMonths?: number;
-  }) {
+  }): Promise<any> {
     const { data: product, error } = await supabase
       .from("products")
       .insert({
@@ -262,7 +262,7 @@ export const productService = {
   },
 
   // Buscar produto por ID
-  async getById(productId: string) {
+  async getById(productId: string): Promise<any> {
     const { data, error } = await supabase
       .from("products")
       .select(`
@@ -281,7 +281,7 @@ export const productService = {
   },
 
   // Buscar produtos da loja
-  async getStoreProducts(storeId: string) {
+  async getStoreProducts(storeId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("products")
       .select(`
@@ -306,7 +306,7 @@ export const productService = {
     searchQuery?: string;
     limit?: number;
     offset?: number;
-  }) {
+  }): Promise<any[]> {
     let query = supabase
       .from("products")
       .select(`
@@ -351,7 +351,7 @@ export const productService = {
   },
 
   // Atualizar produto
-  async update(productId: string, data: Partial<Product>) {
+  async update(productId: string, data: Partial<Product>): Promise<any> {
     const { data: product, error } = await supabase
       .from("products")
       .update(data)
@@ -376,7 +376,7 @@ export const cartService = {
     variationId?: string;
     quantity: number;
     price: number;
-  }) {
+  }): Promise<any> {
     // Verificar se item já existe no carrinho
     const { data: existing } = await supabase
       .from("shopping_cart")
@@ -417,7 +417,7 @@ export const cartService = {
   },
 
   // Buscar carrinho do usuário
-  async getCart(userId: string) {
+  async getCart(userId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("shopping_cart")
       .select(`
@@ -433,14 +433,14 @@ export const cartService = {
   },
 
   // Remover item
-  async removeItem(cartItemId: string) {
+  async removeItem(cartItemId: string): Promise<void> {
     const { error } = await supabase.from("shopping_cart").delete().eq("id", cartItemId);
 
     if (error) throw error;
   },
 
   // Limpar carrinho
-  async clearCart(userId: string) {
+  async clearCart(userId: string): Promise<void> {
     const { error } = await supabase.from("shopping_cart").delete().eq("user_id", userId);
 
     if (error) throw error;
@@ -469,7 +469,7 @@ export const orderService = {
     paymentMethod: string;
     serviceType: 'ecommerce' | 'grocery';
     cityId: string;
-  }) {
+  }): Promise<any> {
     // Criar pedido principal
     const { data: order, error: orderError } = await supabase
       .from("orders")
@@ -511,7 +511,7 @@ export const orderService = {
   },
 
   // Buscar pedido por ID
-  async getById(orderId: string) {
+  async getById(orderId: string): Promise<any> {
     const { data, error } = await supabase
       .from("orders")
       .select(`
@@ -528,7 +528,7 @@ export const orderService = {
   },
 
   // Buscar pedidos do cliente
-  async getCustomerOrders(customerId: string) {
+  async getCustomerOrders(customerId: string): Promise<any[]> {
     const { data, error } = await supabase
       .from("orders")
       .select(`
@@ -551,7 +551,7 @@ export const orderService = {
 
 export const categoryService = {
   // Buscar categorias de lojas
-  async getStoreCategories(type?: 'ecommerce' | 'grocery') {
+  async getStoreCategories(type?: 'ecommerce' | 'grocery'): Promise<any[]> {
     let query = supabase
       .from("store_categories")
       .select("*")
@@ -568,7 +568,7 @@ export const categoryService = {
   },
 
   // Buscar categorias de produtos
-  async getProductCategories(storeCategoryId?: string) {
+  async getProductCategories(storeCategoryId?: string): Promise<any[]> {
     let query = supabase
       .from("product_categories")
       .select("*")
