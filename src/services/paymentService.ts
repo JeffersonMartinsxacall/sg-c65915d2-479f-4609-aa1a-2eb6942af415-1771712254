@@ -534,16 +534,16 @@ export const payoutAccountService = {
     };
 
     // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
-    const sb: any = supabase;
-    const table = sb.from("payout_accounts");
-    
-    const result = await table
-      .insert(payload)
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    const { data: account, error } = await supabase
+      .from("payout_accounts")
+      .insert(payload as any)
       .select()
       .single();
 
-    if (result.error) throw result.error;
-    return result.data;
+    if (error) throw error;
+    return account;
   },
 
   // Listar contas
@@ -603,16 +603,15 @@ export const payoutService = {
     };
 
     // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
-    const sb: any = supabase;
-    const table = sb.from("payouts");
-    
-    const result = await table
-      .insert(payload)
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    const { data: payout, error } = await supabase
+      .from("payouts")
+      .insert(payload as any)
       .select()
       .single();
 
-    if (result.error) throw result.error;
-    const payout = result.data;
+    if (error) throw error;
 
     // Debitar da carteira
     await walletService.debit({
