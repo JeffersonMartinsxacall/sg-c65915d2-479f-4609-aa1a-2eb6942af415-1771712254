@@ -6,13 +6,15 @@ type PropertyInsert = Database["public"]["Tables"]["properties"]["Insert"];
 type PropertyUpdate = Database["public"]["Tables"]["properties"]["Update"];
 type RealEstateAgency = Database["public"]["Tables"]["real_estate_agencies"]["Row"];
 type RealEstateAgencyInsert = Database["public"]["Tables"]["real_estate_agencies"]["Insert"];
-type Broker = Database["public"]["Tables"]["brokers"]["Row"];
-type BrokerInsert = Database["public"]["Tables"]["brokers"]["Insert"];
-type PropertyInquiry = Database["public"]["Tables"]["property_inquiries"]["Row"];
-type PropertyInquiryInsert = Database["public"]["Tables"]["property_inquiries"]["Insert"];
+type RealEstateBroker = Database["public"]["Tables"]["real_estate_brokers"]["Row"];
+type RealEstateBrokerInsert = Database["public"]["Tables"]["real_estate_brokers"]["Insert"];
+type PropertyVisit = Database["public"]["Tables"]["property_visits"]["Row"];
+type PropertyVisitInsert = Database["public"]["Tables"]["property_visits"]["Insert"];
+type PropertyProposal = Database["public"]["Tables"]["property_proposals"]["Row"];
+type PropertyProposalInsert = Database["public"]["Tables"]["property_proposals"]["Insert"];
 
 // ==========================================
-// 🏢 IMOBILIÁRIAS
+// 🏢 SERVIÇO COMPLETO DE IMÓVEIS
 // ==========================================
 
 export const realEstateService = {
@@ -23,7 +25,6 @@ export const realEstateService = {
   /**
    * Valida formato do CRECI
    * Formato: 4-7 dígitos + opcional -F (pessoa física) ou -J (jurídica)
-   * Exemplos: "12345", "123456-F", "1234567-J"
    */
   validateCRECI(creci: string, uf: string): {
     isValid: boolean;
@@ -31,7 +32,6 @@ export const realEstateService = {
   } {
     const errors: string[] = [];
 
-    // Validar CRECI
     if (!creci || creci.trim() === "") {
       errors.push("CRECI é obrigatório");
     } else {
@@ -41,7 +41,6 @@ export const realEstateService = {
       }
     }
 
-    // Validar UF
     const validUFs = [
       "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA",
       "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN",
@@ -77,28 +76,31 @@ export const realEstateService = {
   },
 
   /**
-   * Registrar corretor verificado no cache
+   * Registrar corretor verificado
    */
   async addVerifiedBroker(data: {
+    profileId: string;
     creci: string;
     uf: string;
     fullName: string;
     agencyId?: string;
+    specialties?: string[];
     notes?: string;
     verifiedBy: string;
-  }): Promise<Broker | null> {
+  }): Promise<RealEstateBroker | null> {
     try {
       const { data: broker, error } = await supabase
-        .from("brokers")
+        .from("real_estate_brokers")
         .insert({
+          profile_id: data.profileId,
           creci: data.creci,
-          uf: data.uf,
+          creci_state: data.uf.toUpperCase(),
           full_name: data.fullName,
           agency_id: data.agencyId || null,
-          status: "active",
+          specialties: data.specialties || null,
+          is_active: true,
+          is_verified: true,
           trust_score: 5,
-          listings_count: 0,
-          notes: data.notes || null,
           verified_by: data.verifiedBy,
           verified_at: new Date().toISOString()
         })
@@ -114,16 +116,16 @@ export const realEstateService = {
   },
 
   /**
-   * Buscar corretor no cache
+   * Buscar corretor verificado
    */
-  async getVerifiedBroker(creci: string, uf: string): Promise<Broker | null> {
+  async getVerifiedBroker(creci: string, uf: string): Promise<RealEstateBroker | null> {
     try {
       const { data, error } = await supabase
-        .from("brokers")
+        .from("real_estate_brokers")
         .select("*")
         .eq("creci", creci)
-        .eq("uf", uf.toUpperCase())
-        .eq("status", "active")
+        .eq("creci_state", uf.toUpperCase())
+        .eq("is_active", true)
         .single();
 
       if (error) return null;
@@ -138,21 +140,20 @@ export const realEstateService = {
    */
   async getBrokers(filters?: {
     agencyId?: string;
-    status?: string;
-    orderBy?: "trust_score" | "listings_count" | "verified_at";
-  }): Promise<Broker[]> {
+    isActive?: boolean;
+    orderBy?: "trust_score" | "total_sales" | "verified_at";
+  }): Promise<RealEstateBroker[]> {
     try {
-      let query = supabase.from("brokers").select("*");
+      let query = supabase.from("real_estate_brokers").select("*");
 
       if (filters?.agencyId) {
         query = query.eq("agency_id", filters.agencyId);
       }
 
-      if (filters?.status) {
-        query = query.eq("status", filters.status);
+      if (filters?.isActive !== undefined) {
+        query = query.eq("is_active", filters.isActive);
       }
 
-      // Ordenação
       const orderBy = filters?.orderBy || "trust_score";
       query = query.order(orderBy, { ascending: false });
 
@@ -297,23 +298,30 @@ export const realEstateService = {
   },
 
   /**
-   * Buscar imóveis com filtros avançados
+   * 🔍 Busca avançada de imóveis com TODOS os filtros
    */
   async searchProperties(filters: {
     cityId?: string;
-    listingType?: "sale" | "rent" | "daily";
-    propertyType?: string;
-    minPrice?: number;
-    maxPrice?: number;
+    isSale?: boolean;
+    isRent?: boolean;
+    isDailyRent?: boolean;
+    propertyType?: Database["public"]["Enums"]["property_type"];
+    minSalePrice?: number;
+    maxSalePrice?: number;
+    minRentPrice?: number;
+    maxRentPrice?: number;
+    minDailyPrice?: number;
+    maxDailyPrice?: number;
     bedrooms?: number;
     bathrooms?: number;
-    parkingSpaces?: number;
+    garageSpaces?: number;
     acceptsPets?: boolean;
     minArea?: number;
     maxArea?: number;
     amenities?: string[];
-    guarantees?: string[];
-    furnished?: boolean;
+    guarantees?: Database["public"]["Enums"]["guarantee_type"][];
+    isFurnished?: boolean;
+    isInCondominium?: boolean;
     limit?: number;
     offset?: number;
   }): Promise<Property[]> {
@@ -327,22 +335,50 @@ export const realEstateService = {
         query = query.eq("city_id", filters.cityId);
       }
 
-      if (filters.listingType) {
-        query = query.eq("listing_type", filters.listingType);
+      // Modalidades
+      if (filters.isSale !== undefined) {
+        query = query.eq("is_for_sale", filters.isSale);
       }
 
+      if (filters.isRent !== undefined) {
+        query = query.eq("is_for_rent", filters.isRent);
+      }
+
+      if (filters.isDailyRent !== undefined) {
+        query = query.eq("is_for_daily_rent", filters.isDailyRent);
+      }
+
+      // Tipo de imóvel
       if (filters.propertyType) {
         query = query.eq("property_type", filters.propertyType);
       }
 
-      if (filters.minPrice !== undefined) {
-        query = query.gte("price", filters.minPrice);
+      // Preços
+      if (filters.minSalePrice !== undefined) {
+        query = query.gte("sale_price", filters.minSalePrice);
       }
 
-      if (filters.maxPrice !== undefined) {
-        query = query.lte("price", filters.maxPrice);
+      if (filters.maxSalePrice !== undefined) {
+        query = query.lte("sale_price", filters.maxSalePrice);
       }
 
+      if (filters.minRentPrice !== undefined) {
+        query = query.gte("rent_price_monthly", filters.minRentPrice);
+      }
+
+      if (filters.maxRentPrice !== undefined) {
+        query = query.lte("rent_price_monthly", filters.maxRentPrice);
+      }
+
+      if (filters.minDailyPrice !== undefined) {
+        query = query.gte("rent_price_daily", filters.minDailyPrice);
+      }
+
+      if (filters.maxDailyPrice !== undefined) {
+        query = query.lte("rent_price_daily", filters.maxDailyPrice);
+      }
+
+      // Características
       if (filters.bedrooms !== undefined) {
         query = query.gte("bedrooms", filters.bedrooms);
       }
@@ -351,15 +387,16 @@ export const realEstateService = {
         query = query.gte("bathrooms", filters.bathrooms);
       }
 
-      if (filters.parkingSpaces !== undefined) {
-        query = query.gte("parking_spaces", filters.parkingSpaces);
+      if (filters.garageSpaces !== undefined) {
+        query = query.gte("garage_spaces", filters.garageSpaces);
       }
 
-      // 🐕 DIFERENCIAL: Filtro de Pet
+      // 🐕 DIFERENCIAL: Aceita Pet
       if (filters.acceptsPets !== undefined) {
         query = query.eq("accepts_pets", filters.acceptsPets);
       }
 
+      // Área
       if (filters.minArea !== undefined) {
         query = query.gte("area_sqm", filters.minArea);
       }
@@ -368,12 +405,18 @@ export const realEstateService = {
         query = query.lte("area_sqm", filters.maxArea);
       }
 
-      if (filters.furnished !== undefined) {
-        query = query.eq("is_furnished", filters.furnished);
+      // Mobiliado
+      if (filters.isFurnished !== undefined) {
+        query = query.eq("is_furnished", filters.isFurnished);
+      }
+
+      // Condomínio
+      if (filters.isInCondominium !== undefined) {
+        query = query.eq("is_in_condominium", filters.isInCondominium);
       }
 
       // Ordenação por preço
-      query = query.order("price", { ascending: true });
+      query = query.order("sale_price", { ascending: true, nullsFirst: false });
 
       // Paginação
       if (filters.limit) {
@@ -387,9 +430,9 @@ export const realEstateService = {
       const { data, error } = await query;
       if (error) throw error;
 
-      // Filtros avançados em memória (arrays)
       let results = data || [];
 
+      // Filtros de arrays (em memória)
       if (filters.amenities && filters.amenities.length > 0) {
         results = results.filter(p => {
           const propertyAmenities = p.amenities || [];
@@ -467,35 +510,95 @@ export const realEstateService = {
   },
 
   // ==========================================
-  // CONSULTAS E AGENDAMENTOS
+  // VISITAS
   // ==========================================
 
   /**
-   * Criar consulta/interesse
+   * Agendar visita
    */
-  async createInquiry(data: PropertyInquiryInsert): Promise<PropertyInquiry | null> {
+  async scheduleVisit(data: PropertyVisitInsert): Promise<PropertyVisit | null> {
     try {
-      const { data: inquiry, error } = await supabase
-        .from("property_inquiries")
+      const { data: visit, error } = await supabase
+        .from("property_visits")
         .insert(data)
         .select()
         .single();
 
       if (error) throw error;
-      return inquiry;
+      return visit;
     } catch (error) {
-      console.error("Erro ao criar consulta:", error);
+      console.error("Erro ao agendar visita:", error);
       return null;
     }
   },
 
   /**
-   * Listar consultas de um imóvel
+   * Listar visitas de um imóvel
    */
-  async getPropertyInquiries(propertyId: string): Promise<PropertyInquiry[]> {
+  async getPropertyVisits(propertyId: string): Promise<PropertyVisit[]> {
     try {
       const { data, error } = await supabase
-        .from("property_inquiries")
+        .from("property_visits")
+        .select("*")
+        .eq("property_id", propertyId)
+        .order("scheduled_date", { ascending: true });
+
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Erro ao buscar visitas:", error);
+      return [];
+    }
+  },
+
+  /**
+   * Atualizar status da visita
+   */
+  async updateVisitStatus(visitId: string, status: string): Promise<boolean> {
+    try {
+      const { error } = await supabase
+        .from("property_visits")
+        .update({ status })
+        .eq("id", visitId);
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error("Erro ao atualizar visita:", error);
+      return false;
+    }
+  },
+
+  // ==========================================
+  // PROPOSTAS
+  // ==========================================
+
+  /**
+   * Criar proposta
+   */
+  async createProposal(data: PropertyProposalInsert): Promise<PropertyProposal | null> {
+    try {
+      const { data: proposal, error } = await supabase
+        .from("property_proposals")
+        .insert(data)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return proposal;
+    } catch (error) {
+      console.error("Erro ao criar proposta:", error);
+      return null;
+    }
+  },
+
+  /**
+   * Listar propostas de um imóvel
+   */
+  async getPropertyProposals(propertyId: string): Promise<PropertyProposal[]> {
+    try {
+      const { data, error } = await supabase
+        .from("property_proposals")
         .select("*")
         .eq("property_id", propertyId)
         .order("created_at", { ascending: false });
@@ -503,50 +606,108 @@ export const realEstateService = {
       if (error) throw error;
       return data || [];
     } catch (error) {
-      console.error("Erro ao buscar consultas:", error);
+      console.error("Erro ao buscar propostas:", error);
       return [];
     }
   },
 
   /**
-   * Atualizar status da consulta
+   * Atualizar status da proposta
    */
-  async updateInquiryStatus(
-    inquiryId: string,
-    status: "pending" | "contacted" | "scheduled" | "visited" | "interested" | "negotiating" | "closed" | "cancelled"
+  async updateProposalStatus(
+    proposalId: string,
+    status: string,
+    response?: string
   ): Promise<boolean> {
     try {
+      const updates: Record<string, any> = { status };
+      
+      if (response) {
+        updates.owner_response = response;
+      }
+
+      if (status === "accepted") {
+        updates.accepted_at = new Date().toISOString();
+      } else if (status === "rejected") {
+        updates.rejected_at = new Date().toISOString();
+      }
+
       const { error } = await supabase
-        .from("property_inquiries")
-        .update({ status })
-        .eq("id", inquiryId);
+        .from("property_proposals")
+        .update(updates)
+        .eq("id", proposalId);
 
       if (error) throw error;
       return true;
     } catch (error) {
-      console.error("Erro ao atualizar status:", error);
+      console.error("Erro ao atualizar proposta:", error);
+      return false;
+    }
+  },
+
+  // ==========================================
+  // FAVORITOS
+  // ==========================================
+
+  /**
+   * Adicionar aos favoritos
+   */
+  async addFavorite(userId: string, propertyId: string, notes?: string): Promise<boolean> {
+    try {
+      const { error } = await supabase
+        .from("property_favorites")
+        .insert({
+          user_id: userId,
+          property_id: propertyId,
+          notes: notes || null
+        });
+
+      if (error) throw error;
+      return true;
+    } catch (error) {
+      console.error("Erro ao adicionar favorito:", error);
       return false;
     }
   },
 
   /**
-   * Agendar visita
+   * Remover dos favoritos
    */
-  async scheduleVisit(inquiryId: string, visitDate: string): Promise<boolean> {
+  async removeFavorite(userId: string, propertyId: string): Promise<boolean> {
     try {
       const { error } = await supabase
-        .from("property_inquiries")
-        .update({
-          visit_scheduled_at: visitDate,
-          status: "scheduled"
-        })
-        .eq("id", inquiryId);
+        .from("property_favorites")
+        .delete()
+        .eq("user_id", userId)
+        .eq("property_id", propertyId);
 
       if (error) throw error;
       return true;
     } catch (error) {
-      console.error("Erro ao agendar visita:", error);
+      console.error("Erro ao remover favorito:", error);
       return false;
+    }
+  },
+
+  /**
+   * Listar favoritos do usuário
+   */
+  async getUserFavorites(userId: string): Promise<Property[]> {
+    try {
+      const { data, error } = await supabase
+        .from("property_favorites")
+        .select("property_id, properties(*)")
+        .eq("user_id", userId);
+
+      if (error) throw error;
+      
+      // Extrair propriedades do resultado
+      return (data || [])
+        .map(f => f.properties)
+        .filter((p): p is Property => p !== null);
+    } catch (error) {
+      console.error("Erro ao buscar favoritos:", error);
+      return [];
     }
   },
 
@@ -560,24 +721,23 @@ export const realEstateService = {
   async getAgencyStats(agencyId: string): Promise<{
     totalProperties: number;
     activeListings: number;
-    totalInquiries: number;
+    totalVisits: number;
     scheduledVisits: number;
+    totalProposals: number;
+    pendingProposals: number;
   }> {
     try {
-      // Total de imóveis
       const { count: totalProperties } = await supabase
         .from("properties")
         .select("*", { count: "exact", head: true })
         .eq("agency_id", agencyId);
 
-      // Imóveis ativos
       const { count: activeListings } = await supabase
         .from("properties")
         .select("*", { count: "exact", head: true })
         .eq("agency_id", agencyId)
         .eq("is_available", true);
 
-      // Consultas totais
       const { data: properties } = await supabase
         .from("properties")
         .select("id")
@@ -585,38 +745,57 @@ export const realEstateService = {
 
       const propertyIds = properties?.map(p => p.id) || [];
 
-      let totalInquiries = 0;
+      let totalVisits = 0;
       let scheduledVisits = 0;
+      let totalProposals = 0;
+      let pendingProposals = 0;
 
       if (propertyIds.length > 0) {
-        const { count: inquiriesCount } = await supabase
-          .from("property_inquiries")
+        const { count: visitsCount } = await supabase
+          .from("property_visits")
           .select("*", { count: "exact", head: true })
           .in("property_id", propertyIds);
 
-        const { count: visitsCount } = await supabase
-          .from("property_inquiries")
+        const { count: scheduledCount } = await supabase
+          .from("property_visits")
           .select("*", { count: "exact", head: true })
           .in("property_id", propertyIds)
           .eq("status", "scheduled");
 
-        totalInquiries = inquiriesCount || 0;
-        scheduledVisits = visitsCount || 0;
+        const { count: proposalsCount } = await supabase
+          .from("property_proposals")
+          .select("*", { count: "exact", head: true })
+          .in("property_id", propertyIds);
+
+        const { count: pendingCount } = await supabase
+          .from("property_proposals")
+          .select("*", { count: "exact", head: true })
+          .in("property_id", propertyIds)
+          .eq("status", "pending");
+
+        totalVisits = visitsCount || 0;
+        scheduledVisits = scheduledCount || 0;
+        totalProposals = proposalsCount || 0;
+        pendingProposals = pendingCount || 0;
       }
 
       return {
         totalProperties: totalProperties || 0,
         activeListings: activeListings || 0,
-        totalInquiries,
-        scheduledVisits
+        totalVisits,
+        scheduledVisits,
+        totalProposals,
+        pendingProposals
       };
     } catch (error) {
       console.error("Erro ao buscar estatísticas:", error);
       return {
         totalProperties: 0,
         activeListings: 0,
-        totalInquiries: 0,
-        scheduledVisits: 0
+        totalVisits: 0,
+        scheduledVisits: 0,
+        totalProposals: 0,
+        pendingProposals: 0
       };
     }
   }
