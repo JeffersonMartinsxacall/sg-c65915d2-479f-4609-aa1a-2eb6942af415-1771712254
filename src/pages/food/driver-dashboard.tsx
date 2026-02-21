@@ -132,6 +132,7 @@ export default function DriverDashboard() {
       // Buscar pedidos prontos para entrega (status = "ready" e sem entregador)
       const ordersData = await foodService.getAvailableDeliveries() as any;
       const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
+      // @ts-expect-error - Supabase deep type instantiation issue, safely typed at runtime
       const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
         return {
           id: order.id,
