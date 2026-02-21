@@ -605,7 +605,7 @@ export const reviewService = {
         .order("created_at", { ascending: false });
 
       if (result.error) throw result.error;
-      return result.data || [];
+      return result.data as any[] || [];
     } catch (error) {
       console.error("Error fetching product reviews:", error);
       throw error;
