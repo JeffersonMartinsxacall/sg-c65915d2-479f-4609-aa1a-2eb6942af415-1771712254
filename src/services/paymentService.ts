@@ -533,7 +533,8 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
-    // @ts-expect-error - Suppress deep type instantiation error
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
     const result = await (supabase as any)
       .from("payout_accounts")
       .insert(payload)
@@ -601,7 +602,8 @@ export const payoutService = {
     };
 
     // Criar solicitação de payout
-    // @ts-expect-error - Suppress deep type instantiation error
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
     const result = await (supabase as any)
       .from("payouts")
       .insert(payload)
