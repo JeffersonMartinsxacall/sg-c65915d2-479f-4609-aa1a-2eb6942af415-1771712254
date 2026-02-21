@@ -263,33 +263,23 @@ export const foodService = {
     }
   },
 
-  async getRestaurantOrders(restaurantId: string, status?: string) {
-    try {
-      let query = supabase
-        .from("food_orders")
-        .select(`
-          *,
-          profiles!food_orders_customer_id_fkey (id, full_name, avatar_url, phone)
-        `)
-        .eq("restaurant_id", restaurantId)
-        .order("created_at", { ascending: false });
+  async getRestaurantOrders(restaurantId: string, status?: string): Promise<any[]> {
+    let query = supabase
+      .from("food_orders")
+      .select(`
+        *,
+        profiles(full_name)
+      `)
+      .eq("restaurant_id", restaurantId)
+      .order("created_at", { ascending: false });
 
-      if (status) {
-        query = query.eq("status", status);
-      }
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error("Error fetching restaurant orders:", error);
-        return [];
-      }
-
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching restaurant orders:", error);
-      return [];
+    if (status) {
+      query = query.eq("status", status);
     }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
   },
 
   async getDeliveryDriverOrders(driverId: string) {
@@ -317,33 +307,20 @@ export const foodService = {
     }
   },
 
-  async getAvailableDeliveries(cityId?: string) {
-    try {
-      let query = supabase
-        .from("food_orders")
-        .select(`
-          *,
-          restaurants (id, name, logo_url, address, city_id)
-        `)
-        .eq("status", "ready")
-        .is("delivery_driver_id", null);
+  async getAvailableDeliveries(): Promise<any[]> {
+    const { data, error } = await supabase
+      .from("food_orders")
+      .select(`
+        *,
+        restaurants(name, address, phone),
+        profiles(full_name, phone)
+      `)
+      .eq("status", "ready")
+      .is("delivery_driver_id", null)
+      .order("created_at", { ascending: true });
 
-      if (cityId) {
-        query = query.eq("restaurants.city_id", cityId);
-      }
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error("Error fetching available deliveries:", error);
-        return [];
-      }
-
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching available deliveries:", error);
-      return [];
-    }
+    if (error) throw error;
+    return data || [];
   },
 
   async updateOrderStatus(

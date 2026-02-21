@@ -207,9 +207,9 @@ export default function RestaurantDashboard() {
     if (!restaurant) return;
 
     try {
-      const itemsData = await foodService.getMenuItems(restaurant.id) as any[];
+      const itemsData: any = await foodService.getMenuItems(restaurant.id);
       // Garantir que todos os campos obrigatórios estejam presentes
-      const typedItems: MenuItem[] = itemsData.map((item: any) => ({
+      const typedItems: MenuItem[] = (Array.isArray(itemsData) ? itemsData : []).map((item: any) => ({
         id: item.id,
         name: item.name,
         description: item.description,
