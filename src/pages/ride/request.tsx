@@ -25,9 +25,9 @@ export default function RequestRide() {
   
   // Step 1: Endereços
   const [pickupAddress, setPickupAddress] = useState("");
-  const [pickupCoords, setPickupCoords] = useState<[number, number] | null>(null);
+  const [pickupCoords, setPickupCoords] = useState<{lat: number, lng: number} | null>(null);
   const [dropoffAddress, setDropoffAddress] = useState("");
-  const [dropoffCoords, setDropoffCoords] = useState<[number, number] | null>(null);
+  const [dropoffCoords, setDropoffCoords] = useState<{lat: number, lng: number} | null>(null);
   const [showPickupMap, setShowPickupMap] = useState(false);
   const [showDropoffMap, setShowDropoffMap] = useState(false);
   
@@ -84,29 +84,24 @@ export default function RequestRide() {
     setLoadingPrices(false);
   }
 
-  function calculateDistance(coord1: [number, number], coord2: [number, number]): number {
+  function calculateDistance(coord1: {lat: number, lng: number}, coord2: {lat: number, lng: number}): number {
     const R = 6371; // Raio da Terra em km
-    const dLat = ((coord2[0] - coord1[0]) * Math.PI) / 180;
-    const dLon = ((coord2[1] - coord1[1]) * Math.PI) / 180;
+    const dLat = ((coord2.lat - coord1.lat) * Math.PI) / 180;
+    const dLon = ((coord2.lng - coord1.lng) * Math.PI) / 180;
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((coord1[0] * Math.PI) / 180) *
-        Math.cos((coord2[0] * Math.PI) / 180) *
+      Math.cos((coord1.lat * Math.PI) / 180) *
+        Math.cos((coord2.lat * Math.PI) / 180) *
         Math.sin(dLon / 2) *
         Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
 
-  function getEstimatedTime(categoryName: string, distanceKm: number): number {
-    // Velocidade média estimada (km/h)
-    const speeds: Record<string, number> = {
-      "Moto": 35,
-      "Moto Confort": 32,
-      "Carro Economy": 28,
-      "Carro Premium": 30,
-    };
-    const speed = speeds[categoryName] || 30;
+  function getEstimatedTime(category: VehicleCategory, distanceKm: number): number {
+    // Usar speed_factor do banco de dados (padrão 1.0 = 30km/h)
+    const baseSpeed = 30;
+    const speed = baseSpeed * (category.speed_factor || 1);
     return Math.ceil((distanceKm / speed) * 60); // Retorna minutos
   }
 
@@ -149,15 +144,16 @@ export default function RequestRide() {
       const ride = await rideService.createRide({
         customer_id: userId,
         pickup_address: pickupAddress,
-        pickup_latitude: pickupCoords[0],
-        pickup_longitude: pickupCoords[1],
+        pickup_latitude: pickupCoords.lat,
+        pickup_longitude: pickupCoords.lng,
         dropoff_address: dropoffAddress,
-        dropoff_latitude: dropoffCoords[0],
-        dropoff_longitude: dropoffCoords[1],
+        dropoff_latitude: dropoffCoords.lat,
+        dropoff_longitude: dropoffCoords.lng,
         vehicle_type: selectedCategory.vehicle_type,
         status: "requested",
         estimated_price: estimatedPrice,
-        distance_km: distance,
+        estimated_distance: distance,
+        ride_category_id: selectedCategory.id
       });
 
       if (!ride) {
@@ -170,9 +166,10 @@ export default function RequestRide() {
         amount: estimatedPrice,
         type: "payment",
         status: "pending",
-        description: `Corrida ${selectedCategory.category_name} - ${distance.toFixed(1)}km`,
-        order_id: ride.id,
+        description: `Corrida ${selectedCategory.display_name} - ${distance.toFixed(1)}km`,
+        ride_id: ride.id,
         service_type: "ride",
+        payment_method: "cash" // Padrão inicial
       });
 
       toast({
@@ -294,12 +291,13 @@ export default function RequestRide() {
                   </Button>
                   {showPickupMap && (
                     <MapPicker
-                      onLocationSelect={(coords, address) => {
-                        setPickupCoords(coords);
-                        if (address) setPickupAddress(address);
+                      onOriginSelect={(address, lat, lng) => {
+                        setPickupCoords({lat, lng});
+                        setPickupAddress(address);
                         setShowPickupMap(false);
                       }}
-                      initialCoords={pickupCoords || undefined}
+                      onDestinationSelect={() => {}} // Não usado aqui
+                      onRouteCalculated={() => {}}   // Não usado aqui
                     />
                   )}
                   {pickupCoords && (
@@ -336,12 +334,13 @@ export default function RequestRide() {
                   </Button>
                   {showDropoffMap && (
                     <MapPicker
-                      onLocationSelect={(coords, address) => {
-                        setDropoffCoords(coords);
-                        if (address) setDropoffAddress(address);
+                      onOriginSelect={() => {}}      // Não usado aqui
+                      onDestinationSelect={(address, lat, lng) => {
+                        setDropoffCoords({lat, lng});
+                        setDropoffAddress(address);
                         setShowDropoffMap(false);
                       }}
-                      initialCoords={dropoffCoords || undefined}
+                      onRouteCalculated={() => {}}   // Não usado aqui
                     />
                   )}
                   {dropoffCoords && (
@@ -406,11 +405,11 @@ export default function RequestRide() {
                         onClick={() => handleStep2Next(cat)}
                       >
                         <CardHeader>
-                          <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${getCategoryColor(cat.category_name)} flex items-center justify-center text-white mb-4`}>
+                          <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${getCategoryColor(cat.display_name)} flex items-center justify-center text-white mb-4`}>
                             {getCategoryIcon(cat.vehicle_type)}
                           </div>
                           <CardTitle className="text-center text-xl">
-                            {cat.category_name}
+                            {cat.display_name}
                           </CardTitle>
                           <CardDescription className="text-center">
                             {cat.description}
@@ -420,7 +419,7 @@ export default function RequestRide() {
                           <div className="flex items-center justify-between py-2 border-t">
                             <div className="flex items-center gap-2 text-sm text-gray-600">
                               <Clock className="w-4 h-4" />
-                              <span>{getEstimatedTime(cat.category_name, distance)} min</span>
+                              <span>{getEstimatedTime(cat, distance)} min</span>
                             </div>
                             <div className="flex items-center gap-2 text-lg font-bold text-green-600">
                               <DollarSign className="w-5 h-5" />
@@ -457,11 +456,11 @@ export default function RequestRide() {
                 <CardContent className="space-y-6">
                   {/* Veículo Selecionado */}
                   <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl">
-                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${getCategoryColor(selectedCategory.category_name)} flex items-center justify-center text-white`}>
+                    <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${getCategoryColor(selectedCategory.display_name)} flex items-center justify-center text-white`}>
                       {getCategoryIcon(selectedCategory.vehicle_type)}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-bold text-lg">{selectedCategory.category_name}</h3>
+                      <h3 className="font-bold text-lg">{selectedCategory.display_name}</h3>
                       <p className="text-sm text-gray-600">{selectedCategory.description}</p>
                     </div>
                   </div>
@@ -497,7 +496,7 @@ export default function RequestRide() {
                     <div className="flex items-center justify-between">
                       <span className="text-gray-600">Tempo Estimado</span>
                       <span className="font-bold">
-                        {getEstimatedTime(selectedCategory.category_name, distance)} min
+                        {getEstimatedTime(selectedCategory, distance)} min
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-3 border-t border-green-200">
