@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,8 @@ import {
   Eye, 
   Clock,
   AlertTriangle,
-  ExternalLink
+  ExternalLink,
+  Award
 } from "lucide-react";
 import { 
   Dialog,
@@ -28,6 +30,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 export default function PharmacistDashboard() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("prescriptions");
   const [pendingPrescriptions, setPendingPrescriptions] = useState<any[]>([]);
   const [pendingOrders, setPendingOrders] = useState<any[]>([]);
@@ -119,6 +122,14 @@ export default function PharmacistDashboard() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800">Painel do Farmacêutico</h1>
           <div className="flex gap-4">
+            <Button
+              variant="outline"
+              onClick={() => router.push('/pharmacy/verified-doctors')}
+              className="flex items-center gap-2"
+            >
+              <Award className="h-4 w-4" />
+              Médicos Verificados
+            </Button>
             <Card className="bg-blue-50 border-blue-200 p-4 flex items-center gap-3">
               <div className="bg-blue-100 p-2 rounded-full">
                 <FileText className="h-5 w-5 text-blue-600" />
