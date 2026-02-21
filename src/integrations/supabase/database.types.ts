@@ -314,6 +314,184 @@ export type Database = {
           },
         ]
       }
+      freight_requests: {
+        Row: {
+          accepted_at: string | null
+          base_price: number | null
+          cancelled_at: string | null
+          city_id: string
+          completed_at: string | null
+          created_at: string | null
+          customer_id: string
+          declared_value: number | null
+          description: string
+          driver_id: string | null
+          dropoff_address: string
+          dropoff_floor: number | null
+          dropoff_has_elevator: boolean | null
+          dropoff_latitude: number | null
+          dropoff_longitude: number | null
+          estimated_distance: number | null
+          estimated_duration: number | null
+          estimated_price: number | null
+          final_price: number | null
+          freight_type: Database["public"]["Enums"]["freight_type"]
+          height_cm: number | null
+          helper_fee: number | null
+          helpers_count: number | null
+          id: string
+          insurance_fee: number | null
+          is_fragile: boolean | null
+          item_list: Json | null
+          length_cm: number | null
+          needs_assembly: boolean | null
+          needs_disassembly: boolean | null
+          needs_helpers: boolean | null
+          needs_packaging: boolean | null
+          payment_method: string | null
+          photos: string[] | null
+          pickup_address: string
+          pickup_floor: number | null
+          pickup_has_elevator: boolean | null
+          pickup_latitude: number | null
+          pickup_longitude: number | null
+          request_number: string
+          scheduled_date: string | null
+          service_fee: number | null
+          special_instructions: string | null
+          started_at: string | null
+          status: Database["public"]["Enums"]["freight_status"] | null
+          total_volume: number | null
+          total_weight: number | null
+          vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          width_cm: number | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          base_price?: number | null
+          cancelled_at?: string | null
+          city_id: string
+          completed_at?: string | null
+          created_at?: string | null
+          customer_id: string
+          declared_value?: number | null
+          description: string
+          driver_id?: string | null
+          dropoff_address: string
+          dropoff_floor?: number | null
+          dropoff_has_elevator?: boolean | null
+          dropoff_latitude?: number | null
+          dropoff_longitude?: number | null
+          estimated_distance?: number | null
+          estimated_duration?: number | null
+          estimated_price?: number | null
+          final_price?: number | null
+          freight_type: Database["public"]["Enums"]["freight_type"]
+          height_cm?: number | null
+          helper_fee?: number | null
+          helpers_count?: number | null
+          id?: string
+          insurance_fee?: number | null
+          is_fragile?: boolean | null
+          item_list?: Json | null
+          length_cm?: number | null
+          needs_assembly?: boolean | null
+          needs_disassembly?: boolean | null
+          needs_helpers?: boolean | null
+          needs_packaging?: boolean | null
+          payment_method?: string | null
+          photos?: string[] | null
+          pickup_address: string
+          pickup_floor?: number | null
+          pickup_has_elevator?: boolean | null
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          request_number: string
+          scheduled_date?: string | null
+          service_fee?: number | null
+          special_instructions?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["freight_status"] | null
+          total_volume?: number | null
+          total_weight?: number | null
+          vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+          width_cm?: number | null
+        }
+        Update: {
+          accepted_at?: string | null
+          base_price?: number | null
+          cancelled_at?: string | null
+          city_id?: string
+          completed_at?: string | null
+          created_at?: string | null
+          customer_id?: string
+          declared_value?: number | null
+          description?: string
+          driver_id?: string | null
+          dropoff_address?: string
+          dropoff_floor?: number | null
+          dropoff_has_elevator?: boolean | null
+          dropoff_latitude?: number | null
+          dropoff_longitude?: number | null
+          estimated_distance?: number | null
+          estimated_duration?: number | null
+          estimated_price?: number | null
+          final_price?: number | null
+          freight_type?: Database["public"]["Enums"]["freight_type"]
+          height_cm?: number | null
+          helper_fee?: number | null
+          helpers_count?: number | null
+          id?: string
+          insurance_fee?: number | null
+          is_fragile?: boolean | null
+          item_list?: Json | null
+          length_cm?: number | null
+          needs_assembly?: boolean | null
+          needs_disassembly?: boolean | null
+          needs_helpers?: boolean | null
+          needs_packaging?: boolean | null
+          payment_method?: string | null
+          photos?: string[] | null
+          pickup_address?: string
+          pickup_floor?: number | null
+          pickup_has_elevator?: boolean | null
+          pickup_latitude?: number | null
+          pickup_longitude?: number | null
+          request_number?: string
+          scheduled_date?: string | null
+          service_fee?: number | null
+          special_instructions?: string | null
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["freight_status"] | null
+          total_volume?: number | null
+          total_weight?: number | null
+          vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+          width_cm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "freight_requests_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "freight_requests_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "freight_requests_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_categories: {
         Row: {
           created_at: string | null
@@ -739,12 +917,18 @@ export type Database = {
         Row: {
           address: string | null
           avatar_url: string | null
+          certifications: Json | null
           city_id: string | null
           created_at: string | null
           email: string | null
+          freight_experience_years: number | null
           full_name: string | null
           id: string
           is_active: boolean | null
+          is_child_certified: boolean | null
+          is_pcd_certified: boolean | null
+          is_pet_certified: boolean | null
+          is_vip_approved: boolean | null
           phone: string | null
           rating: number | null
           role: Database["public"]["Enums"]["user_role"] | null
@@ -754,12 +938,18 @@ export type Database = {
         Insert: {
           address?: string | null
           avatar_url?: string | null
+          certifications?: Json | null
           city_id?: string | null
           created_at?: string | null
           email?: string | null
+          freight_experience_years?: number | null
           full_name?: string | null
           id: string
           is_active?: boolean | null
+          is_child_certified?: boolean | null
+          is_pcd_certified?: boolean | null
+          is_pet_certified?: boolean | null
+          is_vip_approved?: boolean | null
           phone?: string | null
           rating?: number | null
           role?: Database["public"]["Enums"]["user_role"] | null
@@ -769,12 +959,18 @@ export type Database = {
         Update: {
           address?: string | null
           avatar_url?: string | null
+          certifications?: Json | null
           city_id?: string | null
           created_at?: string | null
           email?: string | null
+          freight_experience_years?: number | null
           full_name?: string | null
           id?: string
           is_active?: boolean | null
+          is_child_certified?: boolean | null
+          is_pcd_certified?: boolean | null
+          is_pet_certified?: boolean | null
+          is_vip_approved?: boolean | null
           phone?: string | null
           rating?: number | null
           role?: Database["public"]["Enums"]["user_role"] | null
@@ -1066,6 +1262,107 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_special_requirements: {
+        Row: {
+          additional_fee: number | null
+          car_seat_type: string | null
+          carrier_rental: boolean | null
+          child_age: number | null
+          child_height: number | null
+          child_weight: number | null
+          created_at: string | null
+          disability_type: string | null
+          equipment_needed: string | null
+          guardian_contact: string | null
+          has_carrier: boolean | null
+          high_risk: boolean | null
+          id: string
+          mobility_issues: boolean | null
+          needs_assistance: boolean | null
+          needs_car_seat: boolean | null
+          needs_extra_time: boolean | null
+          needs_wheelchair_access: boolean | null
+          pet_size: string | null
+          pet_temperament: string | null
+          pet_type: string | null
+          pet_weight: number | null
+          pregnancy_weeks: number | null
+          privacy_level: string | null
+          requirement_type: Database["public"]["Enums"]["special_requirement_type"]
+          ride_id: string
+          security_needed: boolean | null
+          special_notes: string | null
+        }
+        Insert: {
+          additional_fee?: number | null
+          car_seat_type?: string | null
+          carrier_rental?: boolean | null
+          child_age?: number | null
+          child_height?: number | null
+          child_weight?: number | null
+          created_at?: string | null
+          disability_type?: string | null
+          equipment_needed?: string | null
+          guardian_contact?: string | null
+          has_carrier?: boolean | null
+          high_risk?: boolean | null
+          id?: string
+          mobility_issues?: boolean | null
+          needs_assistance?: boolean | null
+          needs_car_seat?: boolean | null
+          needs_extra_time?: boolean | null
+          needs_wheelchair_access?: boolean | null
+          pet_size?: string | null
+          pet_temperament?: string | null
+          pet_type?: string | null
+          pet_weight?: number | null
+          pregnancy_weeks?: number | null
+          privacy_level?: string | null
+          requirement_type: Database["public"]["Enums"]["special_requirement_type"]
+          ride_id: string
+          security_needed?: boolean | null
+          special_notes?: string | null
+        }
+        Update: {
+          additional_fee?: number | null
+          car_seat_type?: string | null
+          carrier_rental?: boolean | null
+          child_age?: number | null
+          child_height?: number | null
+          child_weight?: number | null
+          created_at?: string | null
+          disability_type?: string | null
+          equipment_needed?: string | null
+          guardian_contact?: string | null
+          has_carrier?: boolean | null
+          high_risk?: boolean | null
+          id?: string
+          mobility_issues?: boolean | null
+          needs_assistance?: boolean | null
+          needs_car_seat?: boolean | null
+          needs_extra_time?: boolean | null
+          needs_wheelchair_access?: boolean | null
+          pet_size?: string | null
+          pet_temperament?: string | null
+          pet_type?: string | null
+          pet_weight?: number | null
+          pregnancy_weeks?: number | null
+          privacy_level?: string | null
+          requirement_type?: Database["public"]["Enums"]["special_requirement_type"]
+          ride_id?: string
+          security_needed?: boolean | null
+          special_notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_special_requirements_ride_id_fkey"
+            columns: ["ride_id"]
+            isOneToOne: false
+            referencedRelation: "rides"
             referencedColumns: ["id"]
           },
         ]
@@ -1524,13 +1821,20 @@ export type Database = {
           city_id: string | null
           color: string | null
           created_at: string | null
+          has_cargo_helpers: boolean | null
+          has_child_seat: boolean | null
+          has_pet_equipment: boolean | null
+          has_wheelchair_access: boolean | null
           id: string
           image_url: string | null
           is_available: boolean | null
           is_for_rent: boolean | null
           is_for_ride_service: boolean | null
           is_for_sale: boolean | null
+          is_vip_approved: boolean | null
           license_plate: string | null
+          max_cargo_volume: number | null
+          max_cargo_weight: number | null
           mileage: number | null
           model: string
           owner_id: string
@@ -1544,13 +1848,20 @@ export type Database = {
           city_id?: string | null
           color?: string | null
           created_at?: string | null
+          has_cargo_helpers?: boolean | null
+          has_child_seat?: boolean | null
+          has_pet_equipment?: boolean | null
+          has_wheelchair_access?: boolean | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null
           is_for_rent?: boolean | null
           is_for_ride_service?: boolean | null
           is_for_sale?: boolean | null
+          is_vip_approved?: boolean | null
           license_plate?: string | null
+          max_cargo_volume?: number | null
+          max_cargo_weight?: number | null
           mileage?: number | null
           model: string
           owner_id: string
@@ -1564,13 +1875,20 @@ export type Database = {
           city_id?: string | null
           color?: string | null
           created_at?: string | null
+          has_cargo_helpers?: boolean | null
+          has_child_seat?: boolean | null
+          has_pet_equipment?: boolean | null
+          has_wheelchair_access?: boolean | null
           id?: string
           image_url?: string | null
           is_available?: boolean | null
           is_for_rent?: boolean | null
           is_for_ride_service?: boolean | null
           is_for_sale?: boolean | null
+          is_vip_approved?: boolean | null
           license_plate?: string | null
+          max_cargo_volume?: number | null
+          max_cargo_weight?: number | null
           mileage?: number | null
           model?: string
           owner_id?: string
@@ -1690,6 +2008,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calculate_freight_price: {
+        Args: {
+          distance_km_param: number
+          freight_type_param: Database["public"]["Enums"]["freight_type"]
+          helpers_count_param?: number
+          insurance_value_param?: number
+          needs_assembly_param?: boolean
+          needs_disassembly_param?: boolean
+          needs_packaging_param?: boolean
+          volume_m3_param: number
+          weight_kg_param: number
+        }
+        Returns: number
+      }
       calculate_ride_price: {
         Args: {
           category_id_param: string
@@ -1699,12 +2031,27 @@ export type Database = {
         }
         Returns: number
       }
+      generate_freight_number: { Args: never; Returns: string }
       increment_coupon_usage: {
         Args: { coupon_id: string }
         Returns: undefined
       }
     }
     Enums: {
+      freight_status:
+        | "requested"
+        | "quoted"
+        | "accepted"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+      freight_type:
+        | "package"
+        | "small_move"
+        | "medium_move"
+        | "large_move"
+        | "furniture"
+        | "appliance"
       order_status:
         | "pending"
         | "confirmed"
@@ -1733,6 +2080,14 @@ export type Database = {
         | "vehicle_rent"
         | "property_sale"
         | "property_rent"
+      special_requirement_type:
+        | "pet"
+        | "elderly"
+        | "child"
+        | "pcd"
+        | "vip"
+        | "pregnant"
+        | "luggage"
       user_role: "admin" | "city_manager" | "user" | "service_provider"
       vehicle_type: "car" | "motorcycle" | "bicycle" | "scooter"
     }
@@ -1862,6 +2217,22 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      freight_status: [
+        "requested",
+        "quoted",
+        "accepted",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ],
+      freight_type: [
+        "package",
+        "small_move",
+        "medium_move",
+        "large_move",
+        "furniture",
+        "appliance",
+      ],
       order_status: [
         "pending",
         "confirmed",
@@ -1892,6 +2263,15 @@ export const Constants = {
         "vehicle_rent",
         "property_sale",
         "property_rent",
+      ],
+      special_requirement_type: [
+        "pet",
+        "elderly",
+        "child",
+        "pcd",
+        "vip",
+        "pregnant",
+        "luggage",
       ],
       user_role: ["admin", "city_manager", "user", "service_provider"],
       vehicle_type: ["car", "motorcycle", "bicycle", "scooter"],
