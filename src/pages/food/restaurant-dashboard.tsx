@@ -224,8 +224,10 @@ export default function RestaurantDashboard() {
       const itemsData: any = await foodService.getMenuItems(restaurant.id);
       // Garantir que todos os campos obrigatórios estejam presentes
       const rawItems: any[] = (Array.isArray(itemsData) ? itemsData : []) as any[];
-      const typedItems: MenuItem[] = rawItems.map((item: any) => {
-        return {
+      
+      const typedItems: MenuItem[] = [];
+      for (const item of rawItems) {
+        typedItems.push({
           id: item.id,
           name: item.name,
           description: item.description,
@@ -235,8 +237,9 @@ export default function RestaurantDashboard() {
           is_featured: item.is_featured ?? false,
           category_id: item.category_id,
           preparation_time: item.preparation_time
-        };
-      });
+        });
+      }
+      
       setMenuItems(typedItems);
     } catch (error) {
       console.error("Error loading menu items:", error);

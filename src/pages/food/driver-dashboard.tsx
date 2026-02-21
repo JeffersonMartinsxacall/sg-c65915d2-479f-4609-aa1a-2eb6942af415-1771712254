@@ -175,8 +175,10 @@ export default function DriverDashboard() {
       if (error) throw error;
 
       const rawOrders: any[] = (data as any[] || []) as any[];
-      const typedOrders: FoodOrder[] = rawOrders.map((order: any) => {
-        return {
+      
+      const typedOrders: FoodOrder[] = [];
+      for (const order of rawOrders) {
+        typedOrders.push({
           id: order.id,
           order_number: order.order_number,
           restaurant_id: order.restaurant_id,
@@ -189,8 +191,8 @@ export default function DriverDashboard() {
           created_at: order.created_at,
           restaurants: Array.isArray(order.restaurants) ? order.restaurants[0] : order.restaurants,
           profiles: Array.isArray(order.profiles) ? order.profiles[0] : order.profiles
-        };
-      });
+        });
+      }
 
       setMyDeliveries(typedOrders);
     } catch (error) {
