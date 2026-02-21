@@ -74,6 +74,7 @@ export default function RestaurantMenu() {
     if (!selectedItem || !restaurant) return;
 
     addItem({
+      type: "food",
       id: selectedItem.id,
       name: selectedItem.name,
       price: selectedItem.price,

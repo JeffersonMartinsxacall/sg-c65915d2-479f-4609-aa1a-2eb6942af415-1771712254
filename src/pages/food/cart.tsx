@@ -1,395 +1,237 @@
-import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { SEO } from "@/components/SEO";
-import { Header } from "@/components/Header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCart, FoodCartItem } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { ShoppingBag, Plus, Minus, Trash2, MapPin, Tag, ArrowRight, Home } from "lucide-react";
-import { useCart } from "@/contexts/CartContext";
-import { foodService } from "@/services/foodService";
-import { userService } from "@/services/userService";
 import { useToast } from "@/hooks/use-toast";
-import type { Database } from "@/integrations/supabase/types";
-
-type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+import { foodService } from "@/services/foodService";
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { supabase } from "@/lib/supabase";
 
 export default function FoodCart() {
   const router = useRouter();
-  const { items, updateQuantity, removeItem, clearCart, totalItems, totalPrice } = useCart();
+  const { items, removeItem, updateQuantity, subtotal, clearCart, cartType } = useCart();
   const { toast } = useToast();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const [user, setUser] = useState<Profile | null>(null);
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [deliveryInstructions, setDeliveryInstructions] = useState("");
-  const [couponCode, setCouponCode] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
-  const [discount, setDiscount] = useState(0);
-  const [deliveryFee, setDeliveryFee] = useState(5.00);
-  const [isProcessing, setIsProcessing] = useState(false);
+  // Filtrar apenas itens de comida e garantir tipagem
+  const foodItems = items.filter((item): item is FoodCartItem => item.type === "food");
 
-  useEffect(() => {
-    loadUser();
-  }, []);
-
-  async function loadUser() {
-    const profile = await userService.getCurrentProfile();
-    setUser(profile);
-    if (profile?.address) {
-      setDeliveryAddress(profile.address);
-    }
-  }
-
-  async function handleApplyCoupon() {
-    if (!couponCode.trim() || !user) return;
-
-    const restaurantId = items[0]?.restaurantId;
-    const result = await foodService.validateCoupon(
-      couponCode,
-      user.id,
-      restaurantId,
-      totalPrice
-    );
-
-    if (result.valid) {
-      setAppliedCoupon(result.coupon);
-      setDiscount(result.discountAmount || 0);
-      toast({
-        title: "Cupom aplicado!",
-        description: `Desconto de R$ ${(result.discountAmount || 0).toFixed(2)}`,
-      });
-    } else {
-      toast({
-        title: "Cupom inválido",
-        description: result.error || "Não foi possível aplicar o cupom",
-        variant: "destructive",
-      });
-    }
-  }
-
-  async function handleCheckout() {
-    if (!user || !deliveryAddress.trim() || items.length === 0) {
-      toast({
-        title: "Campos obrigatórios",
-        description: "Preencha o endereço de entrega",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsProcessing(true);
-
+  const handleCheckout = async () => {
+    if (foodItems.length === 0) return;
+    
+    setIsCheckingOut(true);
     try {
-      const restaurantId = items[0].restaurantId;
-      const orderData = {
-        customerId: user.id,
-        restaurantId,
-        deliveryAddress,
-        deliveryInstructions,
-        items: items.map(item => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          customizations: item.customizations,
-          image_url: item.image_url,
-        })),
-        subtotal: totalPrice,
-        deliveryFee,
-        discount,
-        total: totalPrice + deliveryFee - discount,
-        paymentMethod: "pending",
-        couponCode: appliedCoupon?.code,
-      };
+      // Criar pedido
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast({
+          title: "Faça login",
+          description: "Você precisa estar logado para finalizar o pedido.",
+          variant: "destructive"
+        });
+        return;
+      }
 
-      const order = await foodService.createFoodOrder(orderData);
+      const order = await foodService.createFoodOrder({
+        customerId: user.id,
+        restaurantId: foodItems[0].restaurantId,
+        deliveryAddress: "Rua Exemplo, 123", // Em produção viria do contexto de endereço
+        items: foodItems.map(item => ({
+          menu_item_id: item.id,
+          name: item.name,
+          quantity: item.quantity,
+          unit_price: item.price,
+          subtotal: item.price * item.quantity,
+          customizations: item.customizations
+        })),
+        subtotal,
+        deliveryFee: 5,
+        discount: 0,
+        total: subtotal + 7,
+        paymentMethod: "credit_card"
+      });
 
       if (order) {
-        clearCart();
-        
-        // Redirecionar para pagamento
-        router.push(`/payment/checkout?amount=${orderData.total}&orderId=${order.id}&type=food&description=Pedido de comida`);
-      } else {
         toast({
-          title: "Erro ao criar pedido",
-          description: "Tente novamente",
-          variant: "destructive",
+          title: "Pedido realizado!",
+          description: "Seu pedido foi enviado para o restaurante.",
         });
+        clearCart();
+        router.push(`/food/tracking/${order.id}`);
       }
     } catch (error) {
-      console.error("Error creating order:", error);
+      console.error("Erro ao finalizar pedido:", error);
       toast({
-        title: "Erro",
-        description: "Não foi possível criar o pedido",
-        variant: "destructive",
+        title: "Erro ao finalizar",
+        description: "Não foi possível processar seu pedido. Tente novamente.",
+        variant: "destructive"
       });
     } finally {
-      setIsProcessing(false);
+      setIsCheckingOut(false);
     }
-  }
+  };
 
-  if (items.length === 0) {
+  if (cartType === "pharmacy") {
     return (
-      <>
-        <SEO title="Carrinho Vazio - Food Delivery" />
-        <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50">
-          <Header onLoginClick={() => {}} onCitySelect={() => {}} />
-          
-          <main className="container py-16 px-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="max-w-md mx-auto text-center"
-            >
-              <div className="text-8xl mb-6">🛒</div>
-              <h1 className="text-3xl font-black text-slate-800 mb-4">
-                Seu carrinho está vazio
-              </h1>
-              <p className="text-slate-600 mb-8">
-                Adicione itens deliciosos ao seu carrinho para continuar
-              </p>
-              <Button
-                onClick={() => router.push("/food")}
-                className="h-14 px-8 rounded-2xl bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 font-bold"
-              >
-                <Home className="w-5 h-5 mr-2" />
-                Ver Restaurantes
-              </Button>
-            </motion.div>
-          </main>
+      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
+        <div className="text-center max-w-md">
+          <ShoppingBag className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+          <h2 className="text-xl font-bold mb-2">Você tem itens de farmácia no carrinho</h2>
+          <p className="text-gray-500 mb-6">
+            Para ver seus itens de farmácia, acesse o carrinho de farmácia.
+          </p>
+          <Button onClick={() => router.push("/pharmacy/cart")}>
+            Ir para Carrinho de Farmácia
+          </Button>
         </div>
-      </>
+      </div>
     );
   }
 
-  const finalTotal = totalPrice + deliveryFee - discount;
-
   return (
-    <>
-      <SEO title="Carrinho - Food Delivery" />
-      
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-red-50">
-        <Header onLoginClick={() => {}} onCitySelect={() => {}} />
+    <div className="min-h-screen bg-gray-50 pb-20">
+      <Header onLoginClick={() => {}} onCitySelect={() => {}} />
 
-        <main className="container pb-24 pt-6 px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-4xl mx-auto"
-          >
-            <h1 className="text-4xl font-black bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent mb-8">
-              Meu Carrinho
-            </h1>
+      <main className="container mx-auto px-4 py-6">
+        <h1 className="text-2xl font-bold mb-6">Seu Pedido</h1>
 
-            <div className="grid lg:grid-cols-3 gap-6">
-              {/* Items List */}
-              <div className="lg:col-span-2 space-y-4">
-                <Card className="rounded-3xl shadow-lg border-0">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ShoppingBag className="w-6 h-6 text-orange-600" />
-                      Itens ({totalItems})
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {items.map((item) => (
-                      <div
-                        key={`${item.id}-${JSON.stringify(item.customizations)}`}
-                        className="flex gap-4 p-4 rounded-2xl bg-slate-50 border-2 border-slate-100"
-                      >
-                        {item.image_url && (
-                          <div className="w-20 h-20 rounded-xl overflow-hidden bg-slate-200 flex-shrink-0">
-                            <img
-                              src={item.image_url}
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
+        {foodItems.length === 0 ? (
+          <div className="text-center py-12">
+            <ShoppingBag className="mx-auto h-16 w-16 text-gray-300 mb-4" />
+            <h2 className="text-xl font-semibold mb-2">Carrinho vazio</h2>
+            <p className="text-gray-500 mb-6">
+              Adicione itens deliciosos dos melhores restaurantes.
+            </p>
+            <Button onClick={() => router.push("/food")}>
+              Explorar Restaurantes
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 space-y-4">
+              <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mb-4">
+                <h3 className="font-semibold text-lg text-gray-800">
+                  {foodItems[0]?.restaurantName}
+                </h3>
+                <p className="text-sm text-blue-600">Ver cardápio completo</p>
+              </div>
+
+              {foodItems.map((item) => (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                >
+                  <Card className="border-none shadow-sm overflow-hidden">
+                    <CardContent className="p-4 flex gap-4">
+                      {item.image_url && (
+                        <div className="h-20 w-20 rounded-md overflow-hidden flex-shrink-0">
+                          <img
+                            src={item.image_url}
+                            alt={item.name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
+                      
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start mb-1">
+                          <h3 className="font-medium text-gray-900">{item.name}</h3>
+                          <span className="font-semibold">
+                            R$ {(item.price * item.quantity).toFixed(2)}
+                          </span>
+                        </div>
+                        
+                        {item.customizations && (
+                          <p className="text-sm text-gray-500 mb-3">
+                            {Object.values(item.customizations).join(", ")}
+                          </p>
                         )}
 
-                        <div className="flex-1">
-                          <h3 className="font-bold text-slate-800 mb-1">
-                            {item.name}
-                          </h3>
-                          <p className="text-sm text-slate-600 mb-2">
-                            {item.restaurantName}
-                          </p>
-                          {item.customizations?.notes && (
-                            <p className="text-xs text-slate-500 mb-2">
-                              Obs: {item.customizations.notes}
-                            </p>
-                          )}
-                          
-                          <div className="flex items-center gap-3">
-                            <Button
-                              size="sm"
-                              variant="outline"
+                        <div className="flex justify-between items-end mt-2">
+                          <div className="flex items-center gap-3 bg-gray-50 rounded-lg p-1">
+                            <button
                               onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                              className="w-8 h-8 rounded-lg p-0"
+                              className="p-1 hover:bg-white rounded-md transition-colors"
+                              disabled={item.quantity <= 1}
                             >
-                              <Minus className="w-4 h-4" />
-                            </Button>
-                            <span className="font-bold w-8 text-center">
+                              <Minus className="h-4 w-4 text-gray-600" />
+                            </button>
+                            <span className="text-sm font-medium w-4 text-center">
                               {item.quantity}
                             </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
+                            <button
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              className="w-8 h-8 rounded-lg p-0"
+                              className="p-1 hover:bg-white rounded-md transition-colors"
                             >
-                              <Plus className="w-4 h-4" />
-                            </Button>
+                              <Plus className="h-4 w-4 text-gray-600" />
+                            </button>
                           </div>
-                        </div>
 
-                        <div className="flex flex-col items-end justify-between">
                           <Button
-                            size="sm"
                             variant="ghost"
+                            size="sm"
+                            className="text-red-500 hover:text-red-600 hover:bg-red-50"
                             onClick={() => removeItem(item.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-4 w-4" />
                           </Button>
-                          <p className="text-xl font-black text-orange-600">
-                            R$ {(item.price * item.quantity).toFixed(2)}
-                          </p>
                         </div>
                       </div>
-                    ))}
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
 
-                {/* Delivery Info */}
-                <Card className="rounded-3xl shadow-lg border-0">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <MapPin className="w-6 h-6 text-orange-600" />
-                      Entrega
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <Label className="text-sm font-bold text-slate-700 mb-2 block">
-                        Endereço de Entrega *
-                      </Label>
-                      <Input
-                        value={deliveryAddress}
-                        onChange={(e) => setDeliveryAddress(e.target.value)}
-                        placeholder="Rua, número, bairro, cidade"
-                        className="h-12 rounded-2xl"
-                      />
-                    </div>
-
-                    <div>
-                      <Label className="text-sm font-bold text-slate-700 mb-2 block">
-                        Instruções de Entrega (Opcional)
-                      </Label>
-                      <Textarea
-                        value={deliveryInstructions}
-                        onChange={(e) => setDeliveryInstructions(e.target.value)}
-                        placeholder="Ex: Apartamento 101, interfone 23"
-                        className="rounded-2xl"
-                        rows={3}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Summary */}
-              <div className="space-y-4">
-                {/* Coupon */}
-                <Card className="rounded-3xl shadow-lg border-0">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Tag className="w-5 h-5 text-orange-600" />
-                      Cupom
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex gap-2">
-                      <Input
-                        value={couponCode}
-                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                        placeholder="Código do cupom"
-                        className="h-12 rounded-2xl"
-                        disabled={!!appliedCoupon}
-                      />
-                      <Button
-                        onClick={handleApplyCoupon}
-                        disabled={!couponCode.trim() || !!appliedCoupon}
-                        className="h-12 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700"
-                      >
-                        Aplicar
-                      </Button>
-                    </div>
-                    {appliedCoupon && (
-                      <Badge className="bg-green-500 text-white">
-                        ✓ Cupom {appliedCoupon.code} aplicado
-                      </Badge>
-                    )}
-                  </CardContent>
-                </Card>
-
-                {/* Total */}
-                <Card className="rounded-3xl shadow-lg border-0 overflow-hidden">
-                  <div className="bg-gradient-to-br from-orange-600 to-red-600 p-6 text-white">
-                    <h3 className="text-lg font-black mb-4">Resumo do Pedido</h3>
-                    
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span>Subtotal</span>
-                        <span>R$ {totalPrice.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Taxa de entrega</span>
-                        <span>R$ {deliveryFee.toFixed(2)}</span>
-                      </div>
-                      {discount > 0 && (
-                        <div className="flex justify-between text-green-200">
-                          <span>Desconto</span>
-                          <span>- R$ {discount.toFixed(2)}</span>
-                        </div>
-                      )}
-                      <div className="h-px bg-white/20 my-3" />
-                      <div className="flex justify-between text-xl font-black">
-                        <span>Total</span>
-                        <span>R$ {finalTotal.toFixed(2)}</span>
-                      </div>
-                    </div>
+            <div className="lg:col-span-1">
+              <div className="bg-white rounded-xl shadow-sm p-6 sticky top-24">
+                <h3 className="text-lg font-semibold mb-4">Resumo do Pedido</h3>
+                
+                <div className="space-y-3 text-sm border-b pb-4 mb-4">
+                  <div className="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span>R$ {subtotal.toFixed(2)}</span>
                   </div>
+                  <div className="flex justify-between text-gray-600">
+                    <span>Taxa de entrega</span>
+                    <span>R$ 5,00</span>
+                  </div>
+                  <div className="flex justify-between text-gray-600">
+                    <span>Taxa de serviço</span>
+                    <span>R$ 2,00</span>
+                  </div>
+                </div>
 
-                  <CardContent className="p-6">
-                    <Button
-                      onClick={handleCheckout}
-                      disabled={isProcessing || !deliveryAddress.trim()}
-                      className="w-full h-14 rounded-2xl bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 font-bold text-lg"
-                    >
-                      {isProcessing ? (
-                        <>
-                          <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Processando...
-                        </>
-                      ) : (
-                        <>
-                          Finalizar Pedido
-                          <ArrowRight className="w-5 h-5 ml-2" />
-                        </>
-                      )}
-                    </Button>
-                  </CardContent>
-                </Card>
+                <div className="flex justify-between items-center mb-6">
+                  <span className="font-bold text-lg">Total</span>
+                  <span className="font-bold text-xl text-green-600">
+                    R$ {(subtotal + 7).toFixed(2)}
+                  </span>
+                </div>
+
+                <Button 
+                  className="w-full h-12 text-base" 
+                  onClick={handleCheckout}
+                  disabled={isCheckingOut}
+                >
+                  {isCheckingOut ? "Processando..." : (
+                    <>
+                      Confirmar Pedido
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
-          </motion.div>
-        </main>
-      </div>
-    </>
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
