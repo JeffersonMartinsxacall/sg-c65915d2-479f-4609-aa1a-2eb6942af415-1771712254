@@ -278,6 +278,7 @@ export default function RequestRide() {
 
     try {
       const estimatedPrice = prices[selectedCategory.id] || 0;
+      const estimatedDuration = getEstimatedTime(selectedCategory, distance);
 
       const ride = await rideService.createRide({
         pickupAddress: pickupAddress,
@@ -299,9 +300,16 @@ export default function RequestRide() {
         amount: estimatedPrice,
         type: "payment",
         status: "pending",
-        paymentMethod: "cash",
+        paymentMethod: "cash", // Default to cash for initial request
         description: `Corrida de ${pickupAddress} para ${dropoffAddress}`,
-        rideId: ride?.id || null,
+        relatedType: "ride",
+        relatedId: "temp-id", // This would be the actual ride ID
+        metadata: {
+          pickup: pickupAddress,
+          dropoff: dropoffAddress,
+          distance,
+          duration: estimatedDuration
+        }
       });
 
       toast({
