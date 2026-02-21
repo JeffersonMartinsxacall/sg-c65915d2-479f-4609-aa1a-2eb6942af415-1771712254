@@ -293,13 +293,15 @@ export default function RequestRide() {
         specialRequirements: specialRequirement || undefined
       });
 
-      await paymentService.createTransaction({
-        user_id: userId,
+      // Create transaction record
+      await paymentService.transactions.create({
+        userId: userId,
         amount: estimatedPrice,
+        type: "payment",
         status: "pending",
-        description: `Corrida ${selectedCategory.display_name} - ${distance.toFixed(1)}km${specialRequirement ? ` (${getSpecialLabel(specialRequirement.type)})` : ""}`,
-        ride_id: ride?.id || null,
-        payment_method: "cash"
+        paymentMethod: "cash",
+        description: `Corrida de ${pickupAddress} para ${dropoffAddress}`,
+        rideId: ride?.id || null,
       });
 
       toast({

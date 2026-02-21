@@ -52,12 +52,12 @@ export default function Checkout() {
   }
 
   async function loadPaymentMethods(userId: string) {
-    const methods = await paymentService.getPaymentMethods(userId);
+    const methods = await paymentService.paymentMethods.list(userId);
     setPaymentMethods(methods);
   }
 
   async function loadWalletBalance(userId: string) {
-    const balance = await paymentService.getWalletBalance(userId);
+    const balance = await paymentService.wallet.getBalance(userId);
     setWalletBalance(balance);
   }
 
@@ -67,32 +67,34 @@ export default function Checkout() {
 
     setIsLoading(true);
 
-    const paymentAmount = parseFloat(amount as string);
+    try {
+      const paymentAmount = parseFloat(amount as string);
 
-    const result = await paymentService.processPayment(
-      user.id,
-      paymentAmount,
-      selectedMethod,
-      selectedGateway,
-      rideId as string,
-      orderId as string
-    );
+      // Process payment
+      const { transaction } = await paymentService.processor.processPayment({
+        userId: user.id,
+        amount: paymentAmount,
+        paymentMethodId: selectedMethod === "wallet" ? undefined : selectedMethod,
+        useWallet: selectedMethod === "wallet",
+        description: `Pagamento do pedido #${orderId || "N/A"}`,
+        relatedType: "order",
+        relatedId: (orderId as string) || "temp-id",
+      });
 
-    if (result.success) {
       toast({
         title: "Pagamento processado! 💳",
         description: "Sua transação foi concluída com sucesso",
       });
       router.push("/payment/success");
-    } else {
+    } catch (error: any) {
       toast({
         title: "Erro no pagamento",
-        description: result.error || "Tente novamente",
+        description: error.message || "Tente novamente",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   }
 
   const paymentAmount = amount ? parseFloat(amount as string) : 0;

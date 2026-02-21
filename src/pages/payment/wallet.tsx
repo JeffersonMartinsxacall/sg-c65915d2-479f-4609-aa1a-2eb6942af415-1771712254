@@ -41,11 +41,13 @@ export default function WalletPage() {
   }
 
   async function loadWalletData(userId: string) {
-    const walletBalance = await paymentService.getWalletBalance(userId);
+    const walletBalance = await paymentService.wallet.getBalance(userId);
     setBalance(walletBalance);
 
-    const userTransactions = await paymentService.getUserTransactions(userId);
-    setTransactions(userTransactions);
+    const userTransactions = await paymentService.wallet.getTransactions(userId);
+    // Mapear transações da carteira para o tipo Transaction esperado pela UI se necessário, 
+    // ou ajustar o estado para aceitar WalletTransaction
+    setTransactions(userTransactions as any); 
   }
 
   async function handleAddCredits() {

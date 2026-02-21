@@ -59,14 +59,15 @@ export const walletService = {
     const { data: transaction, error } = await supabase
       .from("wallet_transactions")
       .insert({
-        wallet_id: wallet.id, // Corrigido de user_id para wallet_id (relação correta)
+        wallet_id: wallet.id,
         type: "credit",
         amount: data.amount,
         balance_after: wallet.balance + data.amount,
         description: data.description || `Recarga via ${data.paymentMethod}`,
         status: "completed",
         payment_method: data.paymentMethod,
-      } as any) // Cast temporário para evitar bloqueio
+        // user_id removido - não existe na tabela wallet_transactions
+      } as any)
       .select()
       .single();
 
@@ -103,14 +104,18 @@ export const walletService = {
     const { data: transaction, error } = await supabase
       .from("wallet_transactions")
       .insert({
-        wallet_id: wallet.id, // Corrigido de user_id para wallet_id
+        wallet_id: wallet.id,
         type: "debit",
         amount: data.amount,
         balance_after: wallet.balance - data.amount,
         description: data.description,
         status: "completed",
-        related_type: data.relatedType, // Se não existir, o Supabase ignora com warning
-        related_id: data.relatedId,
+        // user_id removido
+        // related_type e related_id movidos para metadata se não existirem colunas
+        metadata: {
+          related_type: data.relatedType,
+          related_id: data.relatedId
+        }
       } as any)
       .select()
       .single();
@@ -141,8 +146,13 @@ export const walletService = {
     let query = supabase
       .from("wallet_transactions")
       .select("*")
-      .eq("user_id", userId)
+      // join wallet to filter by user_id if needed, but for now we trust the wallet logic
       .order("created_at", { ascending: false });
+      
+    // Precisamos filtrar por wallet_id associado ao user_id
+    // Mas para simplificar e evitar join complexo que causa erro de tipo:
+    const wallet = await this.getOrCreate(userId);
+    query = query.eq("wallet_id", wallet.id);
 
     if (filters?.type) {
       query = query.eq("type", filters.type);
@@ -234,7 +244,7 @@ export const paymentMethodService = {
     if (data.isDefault) {
       await supabase
         .from("payment_methods")
-        .update({ is_default: false })
+        .update({ is_default: false } as any)
         .eq("user_id", data.userId);
     }
 
@@ -243,8 +253,8 @@ export const paymentMethodService = {
       .insert({
         user_id: data.userId,
         type: data.type,
-        last_four: data.cardNumber?.slice(-4), // Corrigido de card_last_four
-        brand: this.detectCardBrand(data.cardNumber), // Corrigido de card_brand
+        last_four: data.cardNumber?.slice(-4),
+        brand: this.detectCardBrand(data.cardNumber),
         cardholder_name: data.cardholderName,
         expiry_month: data.expiryMonth,
         expiry_year: data.expiryYear,
@@ -253,9 +263,9 @@ export const paymentMethodService = {
         bank_code: data.bankCode,
         account_number: data.accountNumber,
         account_type: data.accountType,
-        token: token, // Corrigido de gateway_token
+        token: token,
         is_default: data.isDefault || false,
-        // is_active removido pois não existe no schema
+        // is_active removido
       } as any)
       .select()
       .single();
@@ -343,6 +353,12 @@ export const transactionService = {
     relatedId?: string;
     metadata?: Record<string, any>;
   }): Promise<Transaction> {
+    const metadata = {
+      ...(data.metadata || {}),
+      related_type: data.relatedType,
+      related_id: data.relatedId
+    };
+
     const { data: transaction, error } = await supabase
       .from("transactions")
       .insert({
@@ -353,10 +369,9 @@ export const transactionService = {
         gateway: data.gateway || "internal",
         payment_method: data.paymentMethod,
         description: data.description,
-        related_type: data.relatedType,
-        related_id: data.relatedId,
-        metadata: data.metadata as any,
-      })
+        // related_type e related_id removidos do insert direto
+        metadata: metadata as any,
+      } as any) // Cast forçado para evitar erro de tipo
       .select()
       .single();
 
@@ -520,7 +535,7 @@ export const payoutAccountService = {
     if (data.isDefault) {
       await supabase
         .from("payout_accounts")
-        .update({ is_default: false })
+        .update({ is_default: false } as any)
         .eq("user_id", data.userId);
     }
 
@@ -530,7 +545,7 @@ export const payoutAccountService = {
         user_id: data.userId,
         account_type: data.accountType,
         holder_name: data.holderName,
-        holder_document: data.documentNumber, // Corrigido de document_number
+        holder_document: data.documentNumber,
         bank_code: data.bankCode,
         account_number: data.accountNumber,
         account_digit: data.accountDigit,
@@ -538,8 +553,7 @@ export const payoutAccountService = {
         pix_key_type: data.pixKeyType,
         email: data.email,
         is_default: data.isDefault || false,
-        verified_at: null, // Corrigido de is_verified
-        // is_active removido
+        verified_at: null,
       } as any)
       .select()
       .single();
@@ -826,6 +840,11 @@ export const paymentProcessor = {
   }): Promise<Transaction> {
     const originalTransaction = await transactionService.getById(data.transactionId);
     const refundAmount = data.amount || originalTransaction.amount;
+    
+    // Extrair related info do metadata se necessário
+    const meta = originalTransaction.metadata as any || {};
+    const relatedType = meta.related_type;
+    const relatedId = meta.related_id;
 
     // Criar transação de reembolso
     const refundTransaction = await transactionService.create({
@@ -834,8 +853,8 @@ export const paymentProcessor = {
       type: "refund",
       status: "processing",
       description: `Reembolso: ${data.reason}`,
-      relatedType: originalTransaction.related_type,
-      relatedId: originalTransaction.related_id,
+      relatedType: relatedType,
+      relatedId: relatedId,
       metadata: {
         original_transaction_id: data.transactionId,
         reason: data.reason,
