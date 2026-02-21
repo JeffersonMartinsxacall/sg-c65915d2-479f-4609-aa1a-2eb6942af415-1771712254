@@ -190,11 +190,10 @@ export default function RestaurantDashboard() {
     if (!restaurant) return;
 
     try {
-      const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any;
+      const ordersData = await (foodService as any).getRestaurantOrders(restaurant.id);
       const rawOrders = (Array.isArray(ordersData) ? ordersData : []);
       
       const typedOrders: FoodOrder[] = [];
-      // @ts-expect-error - Suppress deep type instantiation error from Supabase types
       for (const order of rawOrders) {
         typedOrders.push({
           id: order.id,
@@ -222,11 +221,10 @@ export default function RestaurantDashboard() {
     if (!restaurant) return;
 
     try {
-      const itemsData: any = await foodService.getMenuItems(restaurant.id);
+      const itemsData = await (foodService as any).getMenuItems(restaurant.id);
       const rawItems = (Array.isArray(itemsData) ? itemsData : []);
       
       const typedItems: MenuItem[] = [];
-      // @ts-expect-error - Suppress deep type instantiation error from Supabase types
       for (const item of rawItems) {
         typedItems.push({
           id: item.id,
