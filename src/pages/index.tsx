@@ -244,7 +244,11 @@ export default function Home() {
                     if (!selectedCity) {
                       setShowCitySelector(true);
                     } else {
-                      router.push(`/services/${service.slug}`);
+                      if (service.slug === "ride-car") {
+                        router.push("/ride/request");
+                      } else {
+                        router.push(`/services/${service.slug}`);
+                      }
                     }
                   }}
                   className="cursor-pointer"
