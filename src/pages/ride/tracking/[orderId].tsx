@@ -125,7 +125,13 @@ export default function TrackRide() {
   }
 
   function getStatusInfo() {
-    if (!ride) return { icon: Loader2, text: "Carregando...", color: "blue", bgColor: "blue" };
+    if (!ride) return { 
+      icon: Loader2, 
+      text: "Carregando...", 
+      color: "blue", 
+      bgColor: "blue",
+      description: "Carregando informações da corrida..." 
+    };
 
     const statusMap = {
       requested: { 
