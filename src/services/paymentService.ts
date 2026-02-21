@@ -518,7 +518,7 @@ export const payoutAccountService = {
         .eq("user_id", data.userId);
     }
 
-    // Cast completo em toda a operação para evitar TS2589
+    // @ts-ignore - Suprime erro TS2589 (Type instantiation excessively deep)
     const result = await (supabase as any)
       .from("payout_accounts")
       .insert({
@@ -590,7 +590,7 @@ export const payoutService = {
     }
 
     // Criar solicitação de payout
-    // Cast completo em toda a operação para evitar TS2589
+    // @ts-ignore - Suprime erro TS2589 (Type instantiation excessively deep)
     const result = await (supabase as any)
       .from("payouts")
       .insert({
