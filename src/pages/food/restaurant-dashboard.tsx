@@ -194,6 +194,7 @@ export default function RestaurantDashboard() {
       const rawOrders = (Array.isArray(ordersData) ? ordersData : []);
       
       const typedOrders: FoodOrder[] = [];
+      // @ts-ignore - Suppress deep type instantiation error from Supabase types
       for (const order of rawOrders) {
         typedOrders.push({
           id: order.id,
@@ -225,6 +226,7 @@ export default function RestaurantDashboard() {
       const rawItems = (Array.isArray(itemsData) ? itemsData : []);
       
       const typedItems: MenuItem[] = [];
+      // @ts-ignore - Suppress deep type instantiation error from Supabase types
       for (const item of rawItems) {
         typedItems.push({
           id: item.id,

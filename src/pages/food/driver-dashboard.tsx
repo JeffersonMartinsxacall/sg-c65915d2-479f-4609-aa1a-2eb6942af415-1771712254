@@ -133,6 +133,7 @@ export default function DriverDashboard() {
       const rawOrders = (Array.isArray(ordersData) ? ordersData : []);
       
       const typedOrders: FoodOrder[] = [];
+      // @ts-ignore - Suppress deep type instantiation error from Supabase types
       for (const order of rawOrders) {
         typedOrders.push({
           id: order.id,
@@ -176,6 +177,7 @@ export default function DriverDashboard() {
       const rawOrders = (data || []);
       
       const typedOrders: FoodOrder[] = [];
+      // @ts-ignore - Suppress deep type instantiation error from Supabase types
       for (const order of rawOrders) {
         typedOrders.push({
           id: order.id,
