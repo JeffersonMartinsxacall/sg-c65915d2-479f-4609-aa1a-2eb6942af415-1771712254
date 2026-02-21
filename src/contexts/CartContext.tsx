@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-export interface CartItem {
+// Interface para itens de comida (Food Delivery)
+export interface FoodCartItem {
+  type: "food";
   id: string; // menuItemId
   name: string;
   price: number;
@@ -12,17 +14,38 @@ export interface CartItem {
   image_url?: string;
 }
 
+// Interface para itens de farmácia
+export interface PharmacyCartItem {
+  type: "pharmacy";
+  id: string; // medicationId
+  name: string;
+  price: number;
+  quantity: number;
+  pharmacyId: string;
+  pharmacyName: string;
+  requiresPrescription: boolean;
+  prescriptionId?: string;
+  image_url?: string;
+  activeIngredient?: string;
+  manufacturer?: string;
+}
+
+// Union type para suportar múltiplos tipos de carrinho
+export type CartItem = FoodCartItem | PharmacyCartItem;
+
 interface CartContextType {
   items: CartItem[];
+  cartType: "food" | "pharmacy" | null;
   addItem: (item: CartItem) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
-  restaurantId: string | null;
-  restaurantName: string | null;
+  storeId: string | null; // restaurantId ou pharmacyId
+  storeName: string | null; // restaurantName ou pharmacyName
   subtotal: number;
   totalItems: number;
   totalPrice: number;
+  hasPrescriptionItems: boolean; // Se tem itens que precisam de receita
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -48,15 +71,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("gocart", JSON.stringify(items));
   }, [items]);
 
-  const restaurantId = items.length > 0 ? items[0].restaurantId : null;
-  const restaurantName = items.length > 0 ? items[0].restaurantName : null;
+  const cartType = items.length > 0 ? items[0].type : null;
+  
+  const storeId = items.length > 0 
+    ? (items[0].type === "food" ? items[0].restaurantId : items[0].pharmacyId)
+    : null;
+    
+  const storeName = items.length > 0 
+    ? (items[0].type === "food" ? items[0].restaurantName : items[0].pharmacyName)
+    : null;
+
+  const hasPrescriptionItems = items.some(
+    item => item.type === "pharmacy" && item.requiresPrescription
+  );
 
   const addItem = (newItem: CartItem) => {
-    // Check if item is from same restaurant
-    if (restaurantId && restaurantId !== newItem.restaurantId) {
-      if (confirm(`Deseja limpar o carrinho atual? Você só pode pedir de um restaurante por vez.`)) {
+    // Check if item is from same type
+    if (cartType && cartType !== newItem.type) {
+      if (confirm(`Deseja limpar o carrinho atual? Você não pode misturar tipos de pedidos.`)) {
         setItems([newItem]);
-        toast({ title: "Carrinho atualizado", description: `Iniciado novo pedido em ${newItem.restaurantName}` });
+        toast({ 
+          title: "Carrinho atualizado", 
+          description: `Iniciado novo pedido em ${newItem.type === "food" ? newItem.restaurantName : newItem.pharmacyName}` 
+        });
+      }
+      return;
+    }
+
+    // Check if item is from same store
+    const newStoreId = newItem.type === "food" ? newItem.restaurantId : newItem.pharmacyId;
+    if (storeId && storeId !== newStoreId) {
+      const storeName = newItem.type === "food" ? newItem.restaurantName : newItem.pharmacyName;
+      if (confirm(`Deseja limpar o carrinho atual? Você só pode pedir de um ${newItem.type === "food" ? "restaurante" : "farmácia"} por vez.`)) {
+        setItems([newItem]);
+        toast({ title: "Carrinho atualizado", description: `Iniciado novo pedido em ${storeName}` });
       }
       return;
     }
@@ -100,15 +148,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        cartType,
         addItem,
         removeItem,
         updateQuantity,
         clearCart,
-        restaurantId,
-        restaurantName,
+        storeId,
+        storeName,
         subtotal,
         totalItems,
         totalPrice,
+        hasPrescriptionItems,
       }}
     >
       {children}
