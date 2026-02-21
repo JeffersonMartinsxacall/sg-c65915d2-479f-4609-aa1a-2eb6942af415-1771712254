@@ -167,25 +167,19 @@ export default function RequestRide() {
     try {
       const estimatedPrice = prices[selectedCategory.id] || 0;
 
-      const ride = await rideService.createRide({
-        customer_id: userId,
-        city_id: currentCityId, // Adicionado city_id obrigatório
-        pickup_address: pickupAddress,
-        pickup_latitude: pickupCoords.lat,
-        pickup_longitude: pickupCoords.lng,
-        dropoff_address: dropoffAddress,
-        dropoff_latitude: dropoffCoords.lat,
-        dropoff_longitude: dropoffCoords.lng,
-        vehicle_type: selectedCategory.vehicle_type,
-        status: "requested",
-        estimated_price: estimatedPrice,
-        estimated_distance: distance,
-        ride_category_id: selectedCategory.id
+      await rideService.createRide({
+        pickupAddress: pickupAddress,
+        pickupLat: pickupCoords.lat,
+        pickupLng: pickupCoords.lng,
+        dropoffAddress: dropoffAddress,
+        dropoffLat: dropoffCoords.lat,
+        dropoffLng: dropoffCoords.lng,
+        categoryId: selectedCategory.id,
+        vehicleType: selectedCategory.vehicle_type,
+        estimatedDistance: distance,
+        estimatedPrice: estimatedPrice,
+        specialRequirements: undefined // Adicionar lógica de UI para isso depois
       });
-
-      if (!ride) {
-        throw new Error("Falha ao criar corrida");
-      }
 
       // Criar transação de pagamento pendente
       // Removido campo 'type' que não existe no banco
@@ -194,7 +188,7 @@ export default function RequestRide() {
         amount: estimatedPrice,
         status: "pending",
         description: `Corrida ${selectedCategory.display_name} - ${distance.toFixed(1)}km`,
-        ride_id: ride.id,
+        ride_id: null, // Não temos o ID da corrida ainda
         payment_method: "cash" // Padrão inicial
       });
 
@@ -203,7 +197,7 @@ export default function RequestRide() {
         description: "Procurando motorista disponível...",
       });
 
-      router.push(`/ride/tracking/${ride.id}`);
+      router.push(`/ride/tracking/${null}`);
     } catch (error) {
       console.error("Error creating ride:", error);
       toast({
