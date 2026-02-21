@@ -180,6 +180,88 @@ export type Database = {
           },
         ]
       }
+      digital_prescriptions: {
+        Row: {
+          approval_notes: string | null
+          approved_at: string | null
+          created_at: string | null
+          customer_id: string
+          doctor_crm: string | null
+          doctor_name: string | null
+          expiry_date: string | null
+          extracted_data: Json | null
+          id: string
+          ocr_raw_text: string | null
+          pharmacist_id: string | null
+          pharmacy_id: string | null
+          prescription_date: string | null
+          prescription_image_url: string
+          rejection_reason: string | null
+          status: Database["public"]["Enums"]["prescription_status"]
+          updated_at: string | null
+        }
+        Insert: {
+          approval_notes?: string | null
+          approved_at?: string | null
+          created_at?: string | null
+          customer_id: string
+          doctor_crm?: string | null
+          doctor_name?: string | null
+          expiry_date?: string | null
+          extracted_data?: Json | null
+          id?: string
+          ocr_raw_text?: string | null
+          pharmacist_id?: string | null
+          pharmacy_id?: string | null
+          prescription_date?: string | null
+          prescription_image_url: string
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["prescription_status"]
+          updated_at?: string | null
+        }
+        Update: {
+          approval_notes?: string | null
+          approved_at?: string | null
+          created_at?: string | null
+          customer_id?: string
+          doctor_crm?: string | null
+          doctor_name?: string | null
+          expiry_date?: string | null
+          extracted_data?: Json | null
+          id?: string
+          ocr_raw_text?: string | null
+          pharmacist_id?: string | null
+          pharmacy_id?: string | null
+          prescription_date?: string | null
+          prescription_image_url?: string
+          rejection_reason?: string | null
+          status?: Database["public"]["Enums"]["prescription_status"]
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "digital_prescriptions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "digital_prescriptions_pharmacist_id_fkey"
+            columns: ["pharmacist_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "digital_prescriptions_pharmacy_id_fkey"
+            columns: ["pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       food_orders: {
         Row: {
           accepted_at: string | null
@@ -539,6 +621,86 @@ export type Database = {
           {
             foreignKeyName: "freight_requests_driver_id_fkey"
             columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medications: {
+        Row: {
+          active_ingredient: string
+          barcode: string | null
+          category: Database["public"]["Enums"]["medication_category"]
+          concentration: string | null
+          contraindications: string | null
+          created_at: string | null
+          description: string | null
+          dosage_form: string | null
+          id: string
+          image_url: string | null
+          indications: string | null
+          is_available: boolean | null
+          manufacturer: string
+          min_stock_alert: number | null
+          name: string
+          package_size: string | null
+          pharmacy_id: string | null
+          price: number
+          requires_prescription: boolean | null
+          stock_quantity: number
+          updated_at: string | null
+        }
+        Insert: {
+          active_ingredient: string
+          barcode?: string | null
+          category?: Database["public"]["Enums"]["medication_category"]
+          concentration?: string | null
+          contraindications?: string | null
+          created_at?: string | null
+          description?: string | null
+          dosage_form?: string | null
+          id?: string
+          image_url?: string | null
+          indications?: string | null
+          is_available?: boolean | null
+          manufacturer: string
+          min_stock_alert?: number | null
+          name: string
+          package_size?: string | null
+          pharmacy_id?: string | null
+          price: number
+          requires_prescription?: boolean | null
+          stock_quantity?: number
+          updated_at?: string | null
+        }
+        Update: {
+          active_ingredient?: string
+          barcode?: string | null
+          category?: Database["public"]["Enums"]["medication_category"]
+          concentration?: string | null
+          contraindications?: string | null
+          created_at?: string | null
+          description?: string | null
+          dosage_form?: string | null
+          id?: string
+          image_url?: string | null
+          indications?: string | null
+          is_available?: boolean | null
+          manufacturer?: string
+          min_stock_alert?: number | null
+          name?: string
+          package_size?: string | null
+          pharmacy_id?: string | null
+          price?: number
+          requires_prescription?: boolean | null
+          stock_quantity?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medications_pharmacy_id_fkey"
+            columns: ["pharmacy_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -909,6 +1071,116 @@ export type Database = {
             columns: ["transaction_id"]
             isOneToOne: false
             referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pharmacy_orders: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          created_at: string | null
+          customer_id: string
+          delivered_at: string | null
+          delivery_address: string | null
+          delivery_fee: number | null
+          delivery_lat: number | null
+          delivery_lng: number | null
+          delivery_type: string
+          driver_id: string | null
+          estimated_delivery_time: string | null
+          id: string
+          items: Json
+          order_number: string
+          payment_method: string | null
+          payment_status: string | null
+          pharmacy_id: string
+          prescription_id: string | null
+          special_instructions: string | null
+          status: Database["public"]["Enums"]["pharmacy_order_status"]
+          subtotal: number
+          total_amount: number
+          updated_at: string | null
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          customer_id: string
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number | null
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_type: string
+          driver_id?: string | null
+          estimated_delivery_time?: string | null
+          id?: string
+          items?: Json
+          order_number: string
+          payment_method?: string | null
+          payment_status?: string | null
+          pharmacy_id: string
+          prescription_id?: string | null
+          special_instructions?: string | null
+          status?: Database["public"]["Enums"]["pharmacy_order_status"]
+          subtotal?: number
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string | null
+          customer_id?: string
+          delivered_at?: string | null
+          delivery_address?: string | null
+          delivery_fee?: number | null
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_type?: string
+          driver_id?: string | null
+          estimated_delivery_time?: string | null
+          id?: string
+          items?: Json
+          order_number?: string
+          payment_method?: string | null
+          payment_status?: string | null
+          pharmacy_id?: string
+          prescription_id?: string | null
+          special_instructions?: string | null
+          status?: Database["public"]["Enums"]["pharmacy_order_status"]
+          subtotal?: number
+          total_amount?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pharmacy_orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pharmacy_orders_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pharmacy_orders_pharmacy_id_fkey"
+            columns: ["pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pharmacy_orders_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "digital_prescriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -2115,6 +2387,12 @@ export type Database = {
         | "large_move"
         | "furniture"
         | "appliance"
+      medication_category:
+        | "otc"
+        | "simple"
+        | "retention"
+        | "controlled"
+        | "special"
       order_status:
         | "pending"
         | "confirmed"
@@ -2123,6 +2401,21 @@ export type Database = {
         | "in_delivery"
         | "delivered"
         | "cancelled"
+      pharmacy_order_status:
+        | "pending_prescription"
+        | "pending_payment"
+        | "preparing"
+        | "ready_pickup"
+        | "out_for_delivery"
+        | "delivered"
+        | "cancelled"
+      prescription_status:
+        | "pending"
+        | "processing"
+        | "awaiting_approval"
+        | "approved"
+        | "rejected"
+        | "expired"
       property_type: "house" | "apartment" | "commercial" | "land"
       ride_status:
         | "requested"
@@ -2304,6 +2597,13 @@ export const Constants = {
         "furniture",
         "appliance",
       ],
+      medication_category: [
+        "otc",
+        "simple",
+        "retention",
+        "controlled",
+        "special",
+      ],
       order_status: [
         "pending",
         "confirmed",
@@ -2312,6 +2612,23 @@ export const Constants = {
         "in_delivery",
         "delivered",
         "cancelled",
+      ],
+      pharmacy_order_status: [
+        "pending_prescription",
+        "pending_payment",
+        "preparing",
+        "ready_pickup",
+        "out_for_delivery",
+        "delivered",
+        "cancelled",
+      ],
+      prescription_status: [
+        "pending",
+        "processing",
+        "awaiting_approval",
+        "approved",
+        "rejected",
+        "expired",
       ],
       property_type: ["house", "apartment", "commercial", "land"],
       ride_status: [
