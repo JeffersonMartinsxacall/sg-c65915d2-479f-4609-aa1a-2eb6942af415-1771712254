@@ -143,13 +143,13 @@ export const rideService = {
     return data || [];
   },
 
-  async acceptRide(rideId: string, driverId: string): Promise<boolean> {
+  async acceptRide(rideId: string, driverId: string) {
     const { error } = await supabase
       .from("rides")
       .update({ 
+        status: "accepted", 
         driver_id: driverId,
-        status: "accepted",
-        accepted_at: new Date().toISOString()
+        updated_at: new Date().toISOString()
       })
       .eq("id", rideId);
 
@@ -157,6 +157,58 @@ export const rideService = {
       console.error("Error accepting ride:", error);
       return false;
     }
+
+    return true;
+  },
+
+  async startRide(rideId: string) {
+    const { error } = await supabase
+      .from("rides")
+      .update({ 
+        status: "in_progress",
+        start_time: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", rideId);
+
+    if (error) {
+      console.error("Error starting ride:", error);
+      return false;
+    }
+
+    return true;
+  },
+
+  async completeRide(rideId: string) {
+    // Buscar corrida para calcular preço final se necessário
+    const { data: ride } = await supabase
+      .from("rides")
+      .select("*")
+      .eq("id", rideId)
+      .single();
+      
+    if (!ride) return false;
+
+    const { error } = await supabase
+      .from("rides")
+      .update({ 
+        status: "completed",
+        end_time: new Date().toISOString(),
+        final_price: ride.estimated_price, // Por enquanto usa o estimado, idealmente recalcularia
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", rideId);
+
+    if (error) {
+      console.error("Error completing ride:", error);
+      return false;
+    }
+
+    // Atualizar transação se existir (assumindo pagamento em dinheiro por enquanto)
+    await supabase
+      .from("transactions")
+      .update({ status: "completed" })
+      .eq("ride_id", rideId);
 
     return true;
   },
@@ -181,17 +233,7 @@ export const rideService = {
     return true;
   },
 
-  async cancelRide(rideId: string): Promise<boolean> {
-    const { error } = await supabase
-      .from("rides")
-      .update({ status: "cancelled" })
-      .eq("id", rideId);
-
-    if (error) {
-      console.error("Error cancelling ride:", error);
-      return false;
-    }
-
-    return true;
+  async cancelRide(rideId: string) {
+    return this.updateRideStatus(rideId, "cancelled");
   }
 };
