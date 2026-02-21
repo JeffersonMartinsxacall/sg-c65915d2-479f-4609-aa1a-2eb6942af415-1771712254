@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { pharmacyService } from "@/services/pharmacyService";
+import { crmValidationService } from "@/services/crmValidationService";
 import { motion, AnimatePresence } from "framer-motion";
 import Tesseract from 'tesseract.js';
 
@@ -65,6 +66,26 @@ export function PrescriptionUpload({ onUploadSuccess }: PrescriptionUploadProps)
       // 2. Extração inteligente de dados (Regex simples por enquanto)
       const extractedData = extractDataFromText(extractedText);
 
+      // 2.1 Validação de CRM
+      let crmValidation = null;
+      if (extractedData.crm) {
+        crmValidation = await crmValidationService.validateCrm(extractedData.crm);
+        
+        if (!crmValidation.isValid) {
+           toast({
+             title: "Atenção ao CRM",
+             description: crmValidation.issues[0] || "CRM parece inválido, farmacêutico irá conferir.",
+             variant: "destructive"
+           });
+        } else if (crmValidation.confidence === 'high') {
+           toast({
+             title: "Médico Verificado",
+             description: `CRM ${crmValidation.formatted} validado com sucesso.`,
+             className: "bg-green-50 border-green-200 text-green-800"
+           });
+        }
+      }
+
       // 3. Upload to Supabase
       const prescription = await pharmacyService.uploadPrescription({
         imageUrl: selectedImage,
@@ -74,6 +95,7 @@ export function PrescriptionUpload({ onUploadSuccess }: PrescriptionUploadProps)
         extractedData: {
           doctor_name: extractedData.doctorName,
           crm: extractedData.crm,
+          crm_validation: crmValidation, // Salvando validação junto
           date: extractedData.date,
           medications: extractedData.medications
         }

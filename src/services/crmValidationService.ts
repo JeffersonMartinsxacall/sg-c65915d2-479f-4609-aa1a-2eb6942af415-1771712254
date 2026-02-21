@@ -180,8 +180,8 @@ export const crmValidationService = {
    */
   async incrementDoctorTrust(crmNumber: string, crmState: string) {
     const { error } = await supabase.rpc("increment_doctor_trust", {
-      p_crm_number: crmNumber,
-      p_crm_state: crmState
+      p_crm: crmNumber,
+      p_uf: crmState
     });
 
     if (error) {
