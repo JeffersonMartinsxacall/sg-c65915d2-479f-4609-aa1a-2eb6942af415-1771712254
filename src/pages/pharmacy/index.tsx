@@ -133,7 +133,9 @@ export default function PharmacyIndex() {
       quantity,
       image_url: medication.image_url || undefined,
       requiresPrescription: medication.requires_prescription,
-      activeIngredient: medication.active_ingredient || undefined
+      activeIngredient: medication.active_ingredient || undefined,
+      pharmacyId: "pharmacy-main", // ID fixo por enquanto (marketplace futuro)
+      pharmacyName: "Farmácia Central"
     });
 
     toast({
