@@ -1004,8 +1004,14 @@ export type Database = {
           city_id: string | null
           commission: number | null
           created_at: string | null
+          currency: string | null
           description: string | null
+          fee: number | null
+          gateway: string | null
+          gateway_transaction_id: string | null
           id: string
+          metadata: Json | null
+          net_amount: number | null
           order_id: string | null
           payment_method: string
           ride_id: string | null
@@ -1018,8 +1024,14 @@ export type Database = {
           city_id?: string | null
           commission?: number | null
           created_at?: string | null
+          currency?: string | null
           description?: string | null
+          fee?: number | null
+          gateway?: string | null
+          gateway_transaction_id?: string | null
           id?: string
+          metadata?: Json | null
+          net_amount?: number | null
           order_id?: string | null
           payment_method: string
           ride_id?: string | null
@@ -1032,8 +1044,14 @@ export type Database = {
           city_id?: string | null
           commission?: number | null
           created_at?: string | null
+          currency?: string | null
           description?: string | null
+          fee?: number | null
+          gateway?: string | null
+          gateway_transaction_id?: string | null
           id?: string
+          metadata?: Json | null
+          net_amount?: number | null
           order_id?: string | null
           payment_method?: string
           ride_id?: string | null
