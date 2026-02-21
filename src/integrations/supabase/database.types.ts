@@ -1845,6 +1845,75 @@ export type Database = {
           },
         ]
       }
+      provider_certifications: {
+        Row: {
+          certification_name: string
+          certification_type: string
+          created_at: string | null
+          document_number: string | null
+          document_url: string | null
+          expiry_date: string | null
+          id: string
+          is_active: boolean | null
+          is_verified: boolean | null
+          issue_date: string | null
+          issuing_authority: string | null
+          provider_id: string
+          verification_notes: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          certification_name: string
+          certification_type: string
+          created_at?: string | null
+          document_number?: string | null
+          document_url?: string | null
+          expiry_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          issue_date?: string | null
+          issuing_authority?: string | null
+          provider_id: string
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          certification_name?: string
+          certification_type?: string
+          created_at?: string | null
+          document_number?: string | null
+          document_url?: string | null
+          expiry_date?: string | null
+          id?: string
+          is_active?: boolean | null
+          is_verified?: boolean | null
+          issue_date?: string | null
+          issuing_authority?: string | null
+          provider_id?: string
+          verification_notes?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_certifications_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "service_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "provider_certifications_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       real_estate_agencies: {
         Row: {
           address: string | null
@@ -2512,57 +2581,133 @@ export type Database = {
       }
       service_bookings: {
         Row: {
+          accepted_at: string | null
+          additional_info: Json | null
           address: string
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           city_id: string
           completed_at: string | null
+          completion_notes: string | null
+          completion_photos: string[] | null
+          contact_name: string | null
+          contact_phone: string | null
           created_at: string | null
           customer_id: string
           description: string
           estimated_duration: number | null
           estimated_price: number | null
           final_price: number | null
+          flexible_schedule: boolean | null
           id: string
+          images: string[] | null
           payment_method: string | null
+          preferred_date: string | null
+          preferred_time_end: string | null
+          preferred_time_start: string | null
           provider_id: string
+          quote_amount: number | null
+          quote_details: string | null
+          quote_requested: boolean | null
           scheduled_date: string
           service_category: string
+          service_pricing_id: string | null
+          started_at: string | null
           status: Database["public"]["Enums"]["order_status"] | null
+          subcategory_id: string | null
+          updated_at: string | null
+          urgency_level: string | null
+          warranty_until: string | null
         }
         Insert: {
+          accepted_at?: string | null
+          additional_info?: Json | null
           address: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           city_id: string
           completed_at?: string | null
+          completion_notes?: string | null
+          completion_photos?: string[] | null
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string | null
           customer_id: string
           description: string
           estimated_duration?: number | null
           estimated_price?: number | null
           final_price?: number | null
+          flexible_schedule?: boolean | null
           id?: string
+          images?: string[] | null
           payment_method?: string | null
+          preferred_date?: string | null
+          preferred_time_end?: string | null
+          preferred_time_start?: string | null
           provider_id: string
+          quote_amount?: number | null
+          quote_details?: string | null
+          quote_requested?: boolean | null
           scheduled_date: string
           service_category: string
+          service_pricing_id?: string | null
+          started_at?: string | null
           status?: Database["public"]["Enums"]["order_status"] | null
+          subcategory_id?: string | null
+          updated_at?: string | null
+          urgency_level?: string | null
+          warranty_until?: string | null
         }
         Update: {
+          accepted_at?: string | null
+          additional_info?: Json | null
           address?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           city_id?: string
           completed_at?: string | null
+          completion_notes?: string | null
+          completion_photos?: string[] | null
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string | null
           customer_id?: string
           description?: string
           estimated_duration?: number | null
           estimated_price?: number | null
           final_price?: number | null
+          flexible_schedule?: boolean | null
           id?: string
+          images?: string[] | null
           payment_method?: string | null
+          preferred_date?: string | null
+          preferred_time_end?: string | null
+          preferred_time_start?: string | null
           provider_id?: string
+          quote_amount?: number | null
+          quote_details?: string | null
+          quote_requested?: boolean | null
           scheduled_date?: string
           service_category?: string
+          service_pricing_id?: string | null
+          started_at?: string | null
           status?: Database["public"]["Enums"]["order_status"] | null
+          subcategory_id?: string | null
+          updated_at?: string | null
+          urgency_level?: string | null
+          warranty_until?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "service_bookings_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "service_bookings_city_id_fkey"
             columns: ["city_id"]
@@ -2584,41 +2729,502 @@ export type Database = {
             referencedRelation: "service_providers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "service_bookings_service_pricing_id_fkey"
+            columns: ["service_pricing_id"]
+            isOneToOne: false
+            referencedRelation: "service_pricing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_bookings_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_categories: {
+        Row: {
+          average_price_range: string | null
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          icon_emoji: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          parent_id: string | null
+          requires_certification: boolean | null
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          average_price_range?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          parent_id?: string | null
+          requires_certification?: boolean | null
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          average_price_range?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          icon_emoji?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          parent_id?: string | null
+          requires_certification?: boolean | null
+          slug?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          notes: string | null
+          provider_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          provider_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          provider_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_favorites_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "service_providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_messages: {
+        Row: {
+          attachments: string[] | null
+          booking_id: string | null
+          created_at: string | null
+          id: string
+          is_read: boolean | null
+          is_system_message: boolean | null
+          message: string
+          read_at: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Insert: {
+          attachments?: string[] | null
+          booking_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_system_message?: boolean | null
+          message: string
+          read_at?: string | null
+          receiver_id: string
+          sender_id: string
+        }
+        Update: {
+          attachments?: string[] | null
+          booking_id?: string | null
+          created_at?: string | null
+          id?: string
+          is_read?: boolean | null
+          is_system_message?: boolean | null
+          message?: string
+          read_at?: string | null
+          receiver_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_messages_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "service_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_messages_receiver_id_fkey"
+            columns: ["receiver_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_portfolio: {
+        Row: {
+          after_image: string | null
+          before_image: string | null
+          category_id: string | null
+          client_name: string | null
+          client_testimonial: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          images: string[] | null
+          is_featured: boolean | null
+          likes_count: number | null
+          project_cost: number | null
+          project_date: string | null
+          project_duration: string | null
+          provider_id: string
+          title: string
+          views_count: number | null
+        }
+        Insert: {
+          after_image?: string | null
+          before_image?: string | null
+          category_id?: string | null
+          client_name?: string | null
+          client_testimonial?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_featured?: boolean | null
+          likes_count?: number | null
+          project_cost?: number | null
+          project_date?: string | null
+          project_duration?: string | null
+          provider_id: string
+          title: string
+          views_count?: number | null
+        }
+        Update: {
+          after_image?: string | null
+          before_image?: string | null
+          category_id?: string | null
+          client_name?: string | null
+          client_testimonial?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_featured?: boolean | null
+          likes_count?: number | null
+          project_cost?: number | null
+          project_date?: string | null
+          project_duration?: string | null
+          provider_id?: string
+          title?: string
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_portfolio_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_portfolio_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "service_providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_pricing: {
+        Row: {
+          base_price: number
+          category_id: string | null
+          created_at: string | null
+          description: string | null
+          display_order: number | null
+          estimated_duration: string | null
+          excludes: string[] | null
+          id: string
+          includes: string[] | null
+          is_active: boolean | null
+          max_price: number | null
+          min_price: number | null
+          provider_id: string
+          service_name: string
+          unit: string
+          updated_at: string | null
+        }
+        Insert: {
+          base_price: number
+          category_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          estimated_duration?: string | null
+          excludes?: string[] | null
+          id?: string
+          includes?: string[] | null
+          is_active?: boolean | null
+          max_price?: number | null
+          min_price?: number | null
+          provider_id: string
+          service_name: string
+          unit: string
+          updated_at?: string | null
+        }
+        Update: {
+          base_price?: number
+          category_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          display_order?: number | null
+          estimated_duration?: string | null
+          excludes?: string[] | null
+          id?: string
+          includes?: string[] | null
+          is_active?: boolean | null
+          max_price?: number | null
+          min_price?: number | null
+          provider_id?: string
+          service_name?: string
+          unit?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_pricing_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_pricing_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "service_providers"
+            referencedColumns: ["id"]
+          },
         ]
       }
       service_providers: {
         Row: {
+          acceptance_rate: number | null
+          accepts_emergency_calls: boolean | null
+          accepts_weekend_bookings: boolean | null
+          address_verified: boolean | null
+          avatar_url: string | null
+          background_check_date: string | null
+          background_check_passed: boolean | null
+          badge_count: number | null
+          badges: string[] | null
+          banner_url: string | null
+          base_price: number | null
+          bio: string | null
+          business_name: string | null
+          cancelled_bookings: number | null
+          certifications: Json | null
           city_id: string
+          completed_bookings: number | null
+          completion_rate: number | null
+          cpf_cnpj: string | null
           created_at: string | null
           description: string | null
+          email: string | null
+          emergency_surcharge: number | null
+          experience_years: number | null
+          guarantee_days: number | null
+          has_insurance: boolean | null
           hourly_rate: number | null
           id: string
+          identity_document_url: string | null
+          identity_verified: boolean | null
+          insurance_coverage_amount: number | null
+          insurance_policy_number: string | null
           is_available: boolean | null
           is_verified: boolean | null
+          joined_at: string | null
+          last_active_at: string | null
+          min_advance_booking_hours: number | null
+          minimum_service_fee: number | null
+          offers_guarantee: boolean | null
+          on_time_rate: number | null
+          phone: string | null
+          price_per_hour: number | null
+          pricing_table: Json | null
+          profile_clicks: number | null
           profile_id: string
+          profile_views: number | null
+          rating: number | null
+          response_time_minutes: number | null
+          service_area_radius: number | null
           service_category: string
+          specialties: string[] | null
+          subcategory_id: string | null
+          total_bookings: number | null
+          total_reviews: number | null
+          updated_at: string | null
+          weekend_surcharge: number | null
+          whatsapp: string | null
+          working_hours: Json | null
         }
         Insert: {
+          acceptance_rate?: number | null
+          accepts_emergency_calls?: boolean | null
+          accepts_weekend_bookings?: boolean | null
+          address_verified?: boolean | null
+          avatar_url?: string | null
+          background_check_date?: string | null
+          background_check_passed?: boolean | null
+          badge_count?: number | null
+          badges?: string[] | null
+          banner_url?: string | null
+          base_price?: number | null
+          bio?: string | null
+          business_name?: string | null
+          cancelled_bookings?: number | null
+          certifications?: Json | null
           city_id: string
+          completed_bookings?: number | null
+          completion_rate?: number | null
+          cpf_cnpj?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
+          emergency_surcharge?: number | null
+          experience_years?: number | null
+          guarantee_days?: number | null
+          has_insurance?: boolean | null
           hourly_rate?: number | null
           id?: string
+          identity_document_url?: string | null
+          identity_verified?: boolean | null
+          insurance_coverage_amount?: number | null
+          insurance_policy_number?: string | null
           is_available?: boolean | null
           is_verified?: boolean | null
+          joined_at?: string | null
+          last_active_at?: string | null
+          min_advance_booking_hours?: number | null
+          minimum_service_fee?: number | null
+          offers_guarantee?: boolean | null
+          on_time_rate?: number | null
+          phone?: string | null
+          price_per_hour?: number | null
+          pricing_table?: Json | null
+          profile_clicks?: number | null
           profile_id: string
+          profile_views?: number | null
+          rating?: number | null
+          response_time_minutes?: number | null
+          service_area_radius?: number | null
           service_category: string
+          specialties?: string[] | null
+          subcategory_id?: string | null
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string | null
+          weekend_surcharge?: number | null
+          whatsapp?: string | null
+          working_hours?: Json | null
         }
         Update: {
+          acceptance_rate?: number | null
+          accepts_emergency_calls?: boolean | null
+          accepts_weekend_bookings?: boolean | null
+          address_verified?: boolean | null
+          avatar_url?: string | null
+          background_check_date?: string | null
+          background_check_passed?: boolean | null
+          badge_count?: number | null
+          badges?: string[] | null
+          banner_url?: string | null
+          base_price?: number | null
+          bio?: string | null
+          business_name?: string | null
+          cancelled_bookings?: number | null
+          certifications?: Json | null
           city_id?: string
+          completed_bookings?: number | null
+          completion_rate?: number | null
+          cpf_cnpj?: string | null
           created_at?: string | null
           description?: string | null
+          email?: string | null
+          emergency_surcharge?: number | null
+          experience_years?: number | null
+          guarantee_days?: number | null
+          has_insurance?: boolean | null
           hourly_rate?: number | null
           id?: string
+          identity_document_url?: string | null
+          identity_verified?: boolean | null
+          insurance_coverage_amount?: number | null
+          insurance_policy_number?: string | null
           is_available?: boolean | null
           is_verified?: boolean | null
+          joined_at?: string | null
+          last_active_at?: string | null
+          min_advance_booking_hours?: number | null
+          minimum_service_fee?: number | null
+          offers_guarantee?: boolean | null
+          on_time_rate?: number | null
+          phone?: string | null
+          price_per_hour?: number | null
+          pricing_table?: Json | null
+          profile_clicks?: number | null
           profile_id?: string
+          profile_views?: number | null
+          rating?: number | null
+          response_time_minutes?: number | null
+          service_area_radius?: number | null
           service_category?: string
+          specialties?: string[] | null
+          subcategory_id?: string | null
+          total_bookings?: number | null
+          total_reviews?: number | null
+          updated_at?: string | null
+          weekend_surcharge?: number | null
+          whatsapp?: string | null
+          working_hours?: Json | null
         }
         Relationships: [
           {
@@ -2633,6 +3239,113 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_providers_subcategory_id_fkey"
+            columns: ["subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "service_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_reviews: {
+        Row: {
+          booking_id: string
+          comment: string | null
+          communication_rating: number | null
+          cons: string[] | null
+          created_at: string | null
+          customer_id: string
+          helpful_count: number | null
+          id: string
+          images: string[] | null
+          is_featured: boolean | null
+          is_verified_booking: boolean | null
+          not_helpful_count: number | null
+          overall_rating: number
+          professionalism_rating: number | null
+          pros: string[] | null
+          provider_id: string
+          provider_responded_at: string | null
+          provider_response: string | null
+          punctuality_rating: number | null
+          quality_rating: number | null
+          updated_at: string | null
+          value_rating: number | null
+          would_hire_again: boolean | null
+        }
+        Insert: {
+          booking_id: string
+          comment?: string | null
+          communication_rating?: number | null
+          cons?: string[] | null
+          created_at?: string | null
+          customer_id: string
+          helpful_count?: number | null
+          id?: string
+          images?: string[] | null
+          is_featured?: boolean | null
+          is_verified_booking?: boolean | null
+          not_helpful_count?: number | null
+          overall_rating: number
+          professionalism_rating?: number | null
+          pros?: string[] | null
+          provider_id: string
+          provider_responded_at?: string | null
+          provider_response?: string | null
+          punctuality_rating?: number | null
+          quality_rating?: number | null
+          updated_at?: string | null
+          value_rating?: number | null
+          would_hire_again?: boolean | null
+        }
+        Update: {
+          booking_id?: string
+          comment?: string | null
+          communication_rating?: number | null
+          cons?: string[] | null
+          created_at?: string | null
+          customer_id?: string
+          helpful_count?: number | null
+          id?: string
+          images?: string[] | null
+          is_featured?: boolean | null
+          is_verified_booking?: boolean | null
+          not_helpful_count?: number | null
+          overall_rating?: number
+          professionalism_rating?: number | null
+          pros?: string[] | null
+          provider_id?: string
+          provider_responded_at?: string | null
+          provider_response?: string | null
+          punctuality_rating?: number | null
+          quality_rating?: number | null
+          updated_at?: string | null
+          value_rating?: number | null
+          would_hire_again?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "service_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_reviews_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_reviews_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "service_providers"
             referencedColumns: ["id"]
           },
         ]
@@ -3067,6 +3780,10 @@ export type Database = {
           volume_m3_param: number
           weight_kg_param: number
         }
+        Returns: number
+      }
+      calculate_provider_rating: {
+        Args: { provider_uuid: string }
         Returns: number
       }
       calculate_ride_price: {
