@@ -54,9 +54,10 @@ export const fipeService = {
       const fipeApiUrl = `https://parallelum.com.br/fipe/api/v1`;
       
       // Tipo 1 = carros, 2 = motos, 3 = caminhões
-      const vehicleType = 1;
+      const vehicleType = 1; // Default to car for now, logical improvement would be to fetch from brand
       
       // Consultar preço
+      // Nota: Esta API é um exemplo. Em produção, use uma API oficial ou paga com cache.
       const response = await fetch(
         `${fipeApiUrl}/carros/marcas/${brand.fipe_code}/modelos/${model.fipe_code}/anos/${year}-1`
       );
@@ -108,7 +109,7 @@ export const fipeService = {
 
 export const vehicleData = {
   // Buscar todas as marcas
-  async getBrands(type?: string): Promise<VehicleBrand[]> {
+  async getBrands(type?: "car" | "motorcycle" | "truck"): Promise<VehicleBrand[]> {
     try {
       let query = supabase
         .from("vehicle_brands")
@@ -164,40 +165,6 @@ export const vehicleData = {
       console.error("Error fetching versions:", error);
       throw error;
     }
-  },
-
-  // Buscar marca por slug
-  async getBrandBySlug(slug: string): Promise<VehicleBrand | null> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_brands")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error("Error fetching brand:", error);
-      return null;
-    }
-  },
-
-  // Buscar modelo por slug
-  async getModelBySlug(slug: string): Promise<VehicleModel | null> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_models")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error("Error fetching model:", error);
-      return null;
-    }
   }
 };
 
@@ -219,15 +186,15 @@ export const vehicleListings = {
     dailyRentPrice?: number;
     monthlyRentPrice?: number;
     mileage: number;
-    color: string;
-    fuelType: string;
-    transmission: string;
+    color?: string;
+    fuelType?: string;
+    transmission?: string;
     doors?: number;
-    description: string;
+    description?: string;
     features?: string[];
-    images: string[];
-    city: string;
-    state: string;
+    images?: string[];
+    city?: string;
+    state?: string;
     licensePlate?: string;
   }): Promise<VehicleListing> {
     try {
@@ -383,9 +350,9 @@ export const vehicleListings = {
         .from("vehicle_listings")
         .select(`
           *,
-          vehicle_brands!inner(name, slug, logo_url, country),
-          vehicle_models!inner(name, slug, category),
-          vehicle_versions(name, engine, horsepower, fuel_economy_city, fuel_economy_highway),
+          vehicle_brands!inner(name, slug, logo_url),
+          vehicle_models!inner(name, slug),
+          vehicle_versions(name, engine, horsepower),
           vehicle_inspections(
             id,
             inspection_date,
@@ -415,42 +382,6 @@ export const vehicleListings = {
       return data;
     } catch (error) {
       console.error("Error fetching listing:", error);
-      throw error;
-    }
-  },
-
-  // Atualizar anúncio
-  async updateListing(
-    listingId: string,
-    data: Partial<VehicleListing>
-  ): Promise<VehicleListing> {
-    try {
-      const { data: listing, error } = await supabase
-        .from("vehicle_listings")
-        .update(data)
-        .eq("id", listingId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return listing;
-    } catch (error) {
-      console.error("Error updating listing:", error);
-      throw error;
-    }
-  },
-
-  // Deletar anúncio
-  async deleteListing(listingId: string): Promise<void> {
-    try {
-      const { error } = await supabase
-        .from("vehicle_listings")
-        .delete()
-        .eq("id", listingId);
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error deleting listing:", error);
       throw error;
     }
   },
@@ -521,23 +452,6 @@ export const vehicleInspections = {
       console.error("Error creating inspection:", error);
       throw error;
     }
-  },
-
-  // Buscar vistorias de um anúncio
-  async getListingInspections(listingId: string): Promise<VehicleInspection[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_inspections")
-        .select("*")
-        .eq("listing_id", listingId)
-        .order("inspection_date", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching inspections:", error);
-      throw error;
-    }
   }
 };
 
@@ -549,7 +463,7 @@ export const vehicleHistoryService = {
   // Adicionar evento ao histórico
   async addHistoryEvent(data: {
     listingId: string;
-    eventType: "purchase" | "sale" | "accident" | "maintenance" | "repair" | "modification" | "inspection";
+    eventType: string;
     eventDate: string;
     description: string;
     cost?: number;
@@ -577,23 +491,6 @@ export const vehicleHistoryService = {
       console.error("Error adding history event:", error);
       throw error;
     }
-  },
-
-  // Buscar histórico de um veículo
-  async getVehicleHistory(listingId: string): Promise<VehicleHistory[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_history")
-        .select("*")
-        .eq("listing_id", listingId)
-        .order("event_date", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching vehicle history:", error);
-      throw error;
-    }
   }
 };
 
@@ -604,8 +501,8 @@ export const vehicleHistoryService = {
 export const testDriveService = {
   // Agendar test drive
   async scheduleTestDrive(data: {
-    listingId: string;
-    customerId: string;
+    vehicleId: string; // Changed from listingId to match schema
+    userId: string; // Changed from customerId to match schema
     scheduledDatetime: string;
     notes?: string;
   }): Promise<VehicleTestDrive> {
@@ -613,8 +510,8 @@ export const testDriveService = {
       const { data: testDrive, error } = await supabase
         .from("vehicle_test_drives")
         .insert({
-          listing_id: data.listingId,
-          customer_id: data.customerId,
+          vehicle_id: data.vehicleId, // Changed from listingId
+          user_id: data.userId, // Changed from customerId
           scheduled_datetime: data.scheduledDatetime,
           notes: data.notes,
           status: "pending"
@@ -628,70 +525,6 @@ export const testDriveService = {
       console.error("Error scheduling test drive:", error);
       throw error;
     }
-  },
-
-  // Buscar test drives do cliente
-  async getCustomerTestDrives(customerId: string): Promise<VehicleTestDrive[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_test_drives")
-        .select(`
-          *,
-          vehicle_listings!inner(
-            id,
-            images,
-            vehicle_brands!inner(name),
-            vehicle_models!inner(name)
-          )
-        `)
-        .eq("customer_id", customerId)
-        .order("scheduled_datetime", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching customer test drives:", error);
-      throw error;
-    }
-  },
-
-  // Buscar test drives de um anúncio
-  async getListingTestDrives(listingId: string): Promise<VehicleTestDrive[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_test_drives")
-        .select("*")
-        .eq("listing_id", listingId)
-        .order("scheduled_datetime", { ascending: true });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching listing test drives:", error);
-      throw error;
-    }
-  },
-
-  // Atualizar status do test drive
-  async updateTestDriveStatus(
-    testDriveId: string,
-    status: "confirmed" | "completed" | "cancelled",
-    ownerNotes?: string
-  ): Promise<VehicleTestDrive> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_test_drives")
-        .update({ status, owner_notes: ownerNotes })
-        .eq("id", testDriveId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error("Error updating test drive status:", error);
-      throw error;
-    }
   }
 };
 
@@ -702,23 +535,19 @@ export const testDriveService = {
 export const vehicleOffers = {
   // Fazer oferta
   async createOffer(data: {
-    listingId: string;
+    vehicleId: string; // Changed from listingId
     buyerId: string;
-    offerAmount: number;
+    offerAmount: number; // Changed from offeredPrice
     message?: string;
-    financingNeeded?: boolean;
-    tradeInVehicle?: boolean;
   }): Promise<VehicleOffer> {
     try {
       const { data: offer, error } = await supabase
         .from("vehicle_offers")
         .insert({
-          listing_id: data.listingId,
+          vehicle_id: data.vehicleId, // Changed from listingId
           buyer_id: data.buyerId,
-          offer_amount: data.offerAmount,
+          offered_price: data.offerAmount, // Changed from offerAmount
           message: data.message,
-          financing_needed: data.financingNeeded,
-          trade_in_vehicle: data.tradeInVehicle,
           status: "pending"
         })
         .select()
@@ -728,155 +557,6 @@ export const vehicleOffers = {
       return offer;
     } catch (error) {
       console.error("Error creating offer:", error);
-      throw error;
-    }
-  },
-
-  // Buscar ofertas de um anúncio
-  async getListingOffers(listingId: string): Promise<VehicleOffer[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_offers")
-        .select("*")
-        .eq("listing_id", listingId)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching listing offers:", error);
-      throw error;
-    }
-  },
-
-  // Buscar ofertas do comprador
-  async getBuyerOffers(buyerId: string): Promise<VehicleOffer[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_offers")
-        .select(`
-          *,
-          vehicle_listings!inner(
-            id,
-            sale_price,
-            images,
-            vehicle_brands!inner(name),
-            vehicle_models!inner(name)
-          )
-        `)
-        .eq("buyer_id", buyerId)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching buyer offers:", error);
-      throw error;
-    }
-  },
-
-  // Atualizar status da oferta
-  async updateOfferStatus(
-    offerId: string,
-    status: "accepted" | "rejected" | "countered",
-    counterOfferAmount?: number,
-    sellerMessage?: string
-  ): Promise<VehicleOffer> {
-    try {
-      const updateData: any = { status, seller_message: sellerMessage };
-      if (counterOfferAmount) {
-        updateData.counter_offer_amount = counterOfferAmount;
-      }
-
-      const { data, error } = await supabase
-        .from("vehicle_offers")
-        .update(updateData)
-        .eq("id", offerId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error("Error updating offer status:", error);
-      throw error;
-    }
-  }
-};
-
-// ==========================================
-// FAVORITOS
-// ==========================================
-
-export const vehicleFavorites = {
-  // Adicionar aos favoritos
-  async addToFavorites(listingId: string, userId: string): Promise<void> {
-    try {
-      const { error } = await supabase
-        .from("vehicle_favorites")
-        .insert({ listing_id: listingId, user_id: userId });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error adding to favorites:", error);
-      throw error;
-    }
-  },
-
-  // Remover dos favoritos
-  async removeFromFavorites(listingId: string, userId: string): Promise<void> {
-    try {
-      const { error } = await supabase
-        .from("vehicle_favorites")
-        .delete()
-        .eq("listing_id", listingId)
-        .eq("user_id", userId);
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Error removing from favorites:", error);
-      throw error;
-    }
-  },
-
-  // Verificar se está nos favoritos
-  async isFavorite(listingId: string, userId: string): Promise<boolean> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_favorites")
-        .select("id")
-        .eq("listing_id", listingId)
-        .eq("user_id", userId)
-        .single();
-
-      if (error && error.code !== "PGRST116") throw error;
-      return !!data;
-    } catch (error) {
-      console.error("Error checking favorite:", error);
-      return false;
-    }
-  },
-
-  // Buscar favoritos do usuário
-  async getUserFavorites(userId: string): Promise<any[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_favorites")
-        .select(`
-          *,
-          vehicle_listings!inner(
-            *,
-            vehicle_brands!inner(name, slug, logo_url),
-            vehicle_models!inner(name, slug)
-          )
-        `)
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching user favorites:", error);
       throw error;
     }
   }
@@ -889,31 +569,34 @@ export const vehicleFavorites = {
 export const vehicleRentals = {
   // Criar aluguel
   async createRental(data: {
-    listingId: string;
+    vehicleId: string; // Changed from listingId
     renterId: string;
     startDate: string;
     endDate: string;
     dailyRate: number;
     totalAmount: number;
-    pickupLocation: string;
-    returnLocation: string;
-    includesInsurance: boolean;
-    insuranceAmount?: number;
+    pickupLocation?: string;
+    returnLocation?: string;
   }): Promise<VehicleRental> {
     try {
+      // Calculate total days
+      const start = new Date(data.startDate);
+      const end = new Date(data.endDate);
+      const totalDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
       const { data: rental, error } = await supabase
         .from("vehicle_rentals")
         .insert({
-          listing_id: data.listingId,
+          vehicle_id: data.vehicleId, // Changed from listingId
           renter_id: data.renterId,
           start_date: data.startDate,
           end_date: data.endDate,
           daily_rate: data.dailyRate,
+          total_days: totalDays,
+          subtotal: data.dailyRate * totalDays,
           total_amount: data.totalAmount,
           pickup_location: data.pickupLocation,
           return_location: data.returnLocation,
-          includes_insurance: data.includesInsurance,
-          insurance_amount: data.insuranceAmount,
           status: "pending"
         })
         .select()
@@ -923,76 +606,6 @@ export const vehicleRentals = {
       return rental;
     } catch (error) {
       console.error("Error creating rental:", error);
-      throw error;
-    }
-  },
-
-  // Buscar aluguéis do locatário
-  async getRenterRentals(renterId: string): Promise<VehicleRental[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_rentals")
-        .select(`
-          *,
-          vehicle_listings!inner(
-            id,
-            images,
-            license_plate,
-            vehicle_brands!inner(name),
-            vehicle_models!inner(name)
-          )
-        `)
-        .eq("renter_id", renterId)
-        .order("start_date", { ascending: false });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching renter rentals:", error);
-      throw error;
-    }
-  },
-
-  // Buscar aluguéis de um anúncio
-  async getListingRentals(listingId: string): Promise<VehicleRental[]> {
-    try {
-      const { data, error } = await supabase
-        .from("vehicle_rentals")
-        .select("*")
-        .eq("listing_id", listingId)
-        .order("start_date", { ascending: true });
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error("Error fetching listing rentals:", error);
-      throw error;
-    }
-  },
-
-  // Atualizar status do aluguel
-  async updateRentalStatus(
-    rentalId: string,
-    status: "confirmed" | "active" | "completed" | "cancelled",
-    startMileage?: number,
-    endMileage?: number
-  ): Promise<VehicleRental> {
-    try {
-      const updateData: any = { status };
-      if (startMileage) updateData.start_mileage = startMileage;
-      if (endMileage) updateData.end_mileage = endMileage;
-
-      const { data, error } = await supabase
-        .from("vehicle_rentals")
-        .update(updateData)
-        .eq("id", rentalId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
-    } catch (error) {
-      console.error("Error updating rental status:", error);
       throw error;
     }
   }
