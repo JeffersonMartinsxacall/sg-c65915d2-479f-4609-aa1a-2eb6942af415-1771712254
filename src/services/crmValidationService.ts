@@ -81,8 +81,8 @@ export const crmValidationService = {
     const { data: doctor, error } = await supabase
       .from("verified_doctors")
       .select("*")
-      .eq("crm_number", number)
-      .eq("crm_state", state)
+      .eq("crm", number)
+      .eq("uf", state)
       .maybeSingle();
 
     if (error) {
@@ -94,16 +94,16 @@ export const crmValidationService = {
     let confidence: "high" | "medium" | "low" = "low";
     
     if (doctor) {
-      if (doctor.trust_score >= 80) {
+      if ((doctor.trust_score || 0) >= 80) {
         confidence = "high";
-      } else if (doctor.trust_score >= 50) {
+      } else if ((doctor.trust_score || 0) >= 50) {
         confidence = "medium";
       } else {
         confidence = "low";
         warnings.push("Médico com poucas verificações anteriores");
       }
 
-      if (!doctor.is_active) {
+      if (doctor.status !== 'active') {
         issues.push("⚠️ CRM marcado como INATIVO no sistema");
         confidence = "low";
       }
@@ -117,8 +117,8 @@ export const crmValidationService = {
 
     // Registrar validação
     await this.logValidation({
-      crmNumber: number,
-      crmState: state,
+      crm: number,
+      uf: state,
       isValid: issues.length === 0,
       confidence,
       method: doctor ? "cache" : "format",
@@ -142,8 +142,8 @@ export const crmValidationService = {
    * Chamado quando farmacêutico confirma que CRM é válido
    */
   async addVerifiedDoctor(data: {
-    crmNumber: string;
-    crmState: string;
+    crm: string;
+    uf: string;
     fullName: string;
     specialties?: string[];
     validatedBy: string; // ID do farmacêutico
@@ -151,17 +151,17 @@ export const crmValidationService = {
     const { data: doctor, error } = await supabase
       .from("verified_doctors")
       .upsert({
-        crm_number: data.crmNumber,
-        crm_state: data.crmState,
+        crm: data.crm,
+        uf: data.uf,
         full_name: data.fullName,
         specialties: data.specialties || [],
-        is_active: true,
+        status: 'active',
         trust_score: 50, // Score inicial médio
         total_prescriptions: 1,
-        last_validated_by: data.validatedBy,
-        last_validated_at: new Date().toISOString()
+        verified_by: data.validatedBy,
+        verified_at: new Date().toISOString()
       }, {
-        onConflict: "crm_number,crm_state"
+        onConflict: "crm,uf"
       })
       .select()
       .single();
@@ -198,11 +198,11 @@ export const crmValidationService = {
     const { error } = await supabase
       .from("verified_doctors")
       .update({
-        is_active: false,
+        status: 'inactive',
         updated_at: new Date().toISOString()
       })
-      .eq("crm_number", crmNumber)
-      .eq("crm_state", crmState);
+      .eq("crm", crmNumber)
+      .eq("uf", crmState);
 
     if (error) {
       console.error("Erro ao marcar médico como inativo:", error);
@@ -212,8 +212,8 @@ export const crmValidationService = {
     // Registrar motivo no log
     if (reason) {
       await this.logValidation({
-        crmNumber,
-        crmState,
+        crm: crmNumber,
+        uf: crmState,
         isValid: false,
         confidence: "low",
         method: "manual",
@@ -230,8 +230,8 @@ export const crmValidationService = {
     const { data, error } = await supabase
       .from("verified_doctors")
       .select("*")
-      .eq("crm_number", crmNumber)
-      .eq("crm_state", crmState)
+      .eq("crm", crmNumber)
+      .eq("uf", crmState)
       .maybeSingle();
 
     if (error) {
@@ -256,11 +256,11 @@ export const crmValidationService = {
       .order("trust_score", { ascending: false });
 
     if (filters?.state) {
-      query = query.eq("crm_state", filters.state);
+      query = query.eq("uf", filters.state);
     }
 
     if (filters?.isActive !== undefined) {
-      query = query.eq("is_active", filters.isActive);
+      query = query.eq("status", filters.isActive ? 'active' : 'inactive');
     }
 
     if (filters?.minTrustScore !== undefined) {
@@ -281,8 +281,8 @@ export const crmValidationService = {
    * REGISTRAR VALIDAÇÃO NO LOG
    */
   async logValidation(data: {
-    crmNumber: string;
-    crmState: string;
+    crm: string;
+    uf: string;
     isValid: boolean;
     confidence: "high" | "medium" | "low";
     method: "format" | "cache" | "manual" | "api";
@@ -292,16 +292,13 @@ export const crmValidationService = {
     const { error } = await supabase
       .from("crm_validation_logs")
       .insert({
-        crm_number: data.crmNumber,
-        crm_state: data.crmState,
-        is_valid: data.isValid,
+        crm: data.crm,
+        uf: data.uf,
+        validation_result: data.isValid ? 'valid' : 'invalid',
         validation_method: data.method,
-        validator_id: data.validatorId,
+        validated_by: data.validatorId,
         validation_notes: data.notes,
-        validation_metadata: {
-          confidence: data.confidence,
-          timestamp: new Date().toISOString()
-        }
+        confidence_score: data.confidence === 'high' ? 0.9 : data.confidence === 'medium' ? 0.5 : 0.1
       });
 
     if (error) {
@@ -316,9 +313,9 @@ export const crmValidationService = {
     const { data, error } = await supabase
       .from("crm_validation_logs")
       .select("*")
-      .eq("crm_number", crmNumber)
-      .eq("crm_state", crmState)
-      .order("validated_at", { ascending: false })
+      .eq("crm", crmNumber)
+      .eq("uf", crmState)
+      .order("created_at", { ascending: false })
       .limit(10);
 
     if (error) {
@@ -342,7 +339,7 @@ export const crmValidationService = {
     const { count: activeDoctors } = await supabase
       .from("verified_doctors")
       .select("*", { count: "exact", head: true })
-      .eq("is_active", true);
+      .eq("status", 'active');
 
     // Médicos com alta confiança (>= 80)
     const { count: highTrust } = await supabase
