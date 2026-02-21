@@ -186,33 +186,41 @@ export default function Dashboard() {
             </Card>
           </Link>
 
+          {/* Services Card */}
           <Link href="/services">
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-l-4 border-l-purple-500">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold text-gray-800">Serviços</h3>
-                  <div className="p-3 bg-purple-100 rounded-full">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-purple-600"
-                    >
-                      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                    </svg>
-                  </div>
-                </div>
-                <p className="text-gray-600 mb-4">
-                  Contrate profissionais ou ofereça seus serviços.
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Wrench className="w-5 h-5" />
+                  Serviços On-Demand
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  Encontre profissionais verificados para qualquer serviço
                 </p>
-                <div className="text-sm font-medium text-purple-600 flex items-center">
-                  Acessar Módulo <ChevronRight className="h-4 w-4 ml-1" />
+                <div className="mt-4 flex items-center text-sm text-blue-600">
+                  Ver Categorias →
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+
+          {/* Marketplace Card */}
+          <Link href="/marketplace">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ShoppingBag className="w-5 h-5" />
+                  Marketplace
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  Compre e venda produtos com segurança
+                </p>
+                <div className="mt-4 flex items-center text-sm text-blue-600">
+                  Explorar Produtos →
                 </div>
               </CardContent>
             </Card>

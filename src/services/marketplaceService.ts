@@ -591,19 +591,24 @@ export const categoryService = {
 
 export const reviewService = {
   // Buscar reviews do produto
-  async getProductReviews(productId: string): Promise<any[]> {
-    const { data, error } = await supabase
-      .from("product_reviews")
-      .select(`
-        *,
-        profiles:user_id(full_name, avatar_url)
-      `)
-      .eq("product_id", productId)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false });
+  async getProductReviews(productId: string) {
+    try {
+      const { data, error } = await supabase
+        .from("product_reviews")
+        .select(`
+          *,
+          profiles:user_id(full_name, avatar_url)
+        `)
+        .eq("product_id", productId)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
 
-    if (error) throw error;
-    return data || [];
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching product reviews:", error);
+      throw error;
+    }
   },
 
   // Criar review
@@ -613,22 +618,27 @@ export const reviewService = {
     rating: number;
     comment?: string;
     images?: string[];
-  }): Promise<any> {
-    const { data: review, error } = await supabase
-      .from("product_reviews")
-      .insert({
-        user_id: data.userId,
-        product_id: data.productId,
-        rating: data.rating,
-        comment: data.comment,
-        images: data.images,
-        status: "pending"
-      } as any)
-      .select()
-      .single();
+  }) {
+    try {
+      const { data: review, error } = await supabase
+        .from("product_reviews")
+        .insert({
+          user_id: data.userId,
+          product_id: data.productId,
+          rating: data.rating,
+          comment: data.comment,
+          images: data.images,
+          status: "pending"
+        } as any)
+        .select()
+        .single();
 
-    if (error) throw error;
-    return review;
+      if (error) throw error;
+      return review;
+    } catch (error) {
+      console.error("Error creating review:", error);
+      throw error;
+    }
   }
 };
 
