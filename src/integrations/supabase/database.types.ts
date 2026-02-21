@@ -1085,6 +1085,69 @@ export type Database = {
           },
         ]
       }
+      payment_gateway_logs: {
+        Row: {
+          created_at: string | null
+          duration_ms: number | null
+          error_code: string | null
+          error_message: string | null
+          gateway: string
+          http_status: number | null
+          id: string
+          operation: string
+          payout_id: string | null
+          request_payload: Json | null
+          response_payload: Json | null
+          success: boolean | null
+          transaction_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration_ms?: number | null
+          error_code?: string | null
+          error_message?: string | null
+          gateway: string
+          http_status?: number | null
+          id?: string
+          operation: string
+          payout_id?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          success?: boolean | null
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          duration_ms?: number | null
+          error_code?: string | null
+          error_message?: string | null
+          gateway?: string
+          http_status?: number | null
+          id?: string
+          operation?: string
+          payout_id?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          success?: boolean | null
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_gateway_logs_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "payouts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_gateway_logs_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_methods: {
         Row: {
           brand: string | null
@@ -1182,6 +1245,173 @@ export type Database = {
             columns: ["transaction_id"]
             isOneToOne: false
             referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payout_accounts: {
+        Row: {
+          account_digit: string | null
+          account_number: string | null
+          account_type: string
+          account_type_detail: string | null
+          bank_code: string | null
+          bank_name: string | null
+          branch_number: string | null
+          created_at: string | null
+          holder_document: string
+          holder_document_type: string
+          holder_name: string
+          id: string
+          is_default: boolean | null
+          is_verified: boolean | null
+          metadata: Json | null
+          pix_key: string | null
+          pix_key_type: string | null
+          updated_at: string | null
+          user_id: string
+          verification_notes: string | null
+          verification_status: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          account_digit?: string | null
+          account_number?: string | null
+          account_type: string
+          account_type_detail?: string | null
+          bank_code?: string | null
+          bank_name?: string | null
+          branch_number?: string | null
+          created_at?: string | null
+          holder_document: string
+          holder_document_type: string
+          holder_name: string
+          id?: string
+          is_default?: boolean | null
+          is_verified?: boolean | null
+          metadata?: Json | null
+          pix_key?: string | null
+          pix_key_type?: string | null
+          updated_at?: string | null
+          user_id: string
+          verification_notes?: string | null
+          verification_status?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          account_digit?: string | null
+          account_number?: string | null
+          account_type?: string
+          account_type_detail?: string | null
+          bank_code?: string | null
+          bank_name?: string | null
+          branch_number?: string | null
+          created_at?: string | null
+          holder_document?: string
+          holder_document_type?: string
+          holder_name?: string
+          id?: string
+          is_default?: boolean | null
+          is_verified?: boolean | null
+          metadata?: Json | null
+          pix_key?: string | null
+          pix_key_type?: string | null
+          updated_at?: string | null
+          user_id?: string
+          verification_notes?: string | null
+          verification_status?: string | null
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payout_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payouts: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          created_at: string | null
+          description: string | null
+          failed_at: string | null
+          failure_reason: string | null
+          fee: number | null
+          gateway: string | null
+          gateway_payout_id: string | null
+          gateway_response: Json | null
+          id: string
+          metadata: Json | null
+          net_amount: number
+          payout_account_id: string | null
+          payout_type: string | null
+          processed_at: string | null
+          requested_at: string | null
+          status: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          failed_at?: string | null
+          failure_reason?: string | null
+          fee?: number | null
+          gateway?: string | null
+          gateway_payout_id?: string | null
+          gateway_response?: Json | null
+          id?: string
+          metadata?: Json | null
+          net_amount: number
+          payout_account_id?: string | null
+          payout_type?: string | null
+          processed_at?: string | null
+          requested_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          failed_at?: string | null
+          failure_reason?: string | null
+          fee?: number | null
+          gateway?: string | null
+          gateway_payout_id?: string | null
+          gateway_response?: Json | null
+          id?: string
+          metadata?: Json | null
+          net_amount?: number
+          payout_account_id?: string | null
+          payout_type?: string | null
+          processed_at?: string | null
+          requested_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payouts_payout_account_id_fkey"
+            columns: ["payout_account_id"]
+            isOneToOne: false
+            referencedRelation: "payout_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payouts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
