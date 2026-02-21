@@ -8,6 +8,7 @@ import { cityService } from "@/services/cityService";
 import { orderService } from "@/services/orderService";
 import { Users, ShoppingBag, DollarSign, Activity, Wallet, Car, Package, Pill, Wrench, Home, Heart, Clock } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
+import Link from "next/link";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 type City = Database["public"]["Tables"]["cities"]["Row"];
@@ -144,8 +145,24 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-0 shadow-lg hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-blue-50 to-cyan-50">
-          </Card>
+          <Link href="/pharmacy">
+            <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white hover:shadow-xl transition-all cursor-pointer h-full">
+              <CardContent className="p-6 flex flex-col items-center justify-center text-center h-full">
+                <div className="bg-white/20 p-4 rounded-full mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M10.5 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h-3Z"/>
+                    <path d="M7 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>
+                    <path d="M20 6h-3"/>
+                    <path d="M20 18h-3"/>
+                    <path d="M10.5 9h3"/>
+                    <path d="M10.5 15h3"/>
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold mb-2">Farmácia</h2>
+                <p className="text-white/90">Medicamentos com receita digital</p>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
