@@ -239,7 +239,7 @@ export default function AddPropertyPage() {
         accepted_guarantees: acceptedGuarantees.length > 0 ? acceptedGuarantees : null,
         minimum_income_multiplier: minimumIncomeMultiplier ? parseFloat(minimumIncomeMultiplier) : null,
         minimum_credit_score: minimumCreditScore ? parseInt(minimumCreditScore) : null,
-        required_documents: requiredDocuments || null,
+        required_documents: requiredDocuments ? requiredDocuments.split('\n').filter(doc => doc.trim().length > 0) : null,
         additional_requirements: additionalRequirements || null,
         amenities: amenities.length > 0 ? amenities : null,
         image_urls: imageUrls.length > 0 ? imageUrls : null,
