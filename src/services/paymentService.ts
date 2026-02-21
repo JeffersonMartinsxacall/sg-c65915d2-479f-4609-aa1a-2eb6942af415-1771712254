@@ -535,6 +535,7 @@ export const payoutAccountService = {
       verified_at: null,
     };
 
+    // @ts-ignore - TS2589: Suprimir erro de instanciação profunda em tipos gerados do Supabase
     const result: any = await db
       .from("payout_accounts")
       .insert(payload)
@@ -603,6 +604,7 @@ export const payoutService = {
       description: data.description || "Saque solicitado",
     };
 
+    // @ts-ignore - TS2589: Suprimir erro de instanciação profunda em tipos gerados do Supabase
     const result: any = await db
       .from("payouts")
       .insert(payload)
