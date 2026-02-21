@@ -180,6 +180,60 @@ export type Database = {
           },
         ]
       }
+      crm_validation_logs: {
+        Row: {
+          confidence_score: number | null
+          created_at: string | null
+          crm: string
+          id: string
+          prescription_id: string | null
+          uf: string
+          validated_by: string | null
+          validation_method: string | null
+          validation_notes: string | null
+          validation_result: string | null
+        }
+        Insert: {
+          confidence_score?: number | null
+          created_at?: string | null
+          crm: string
+          id?: string
+          prescription_id?: string | null
+          uf: string
+          validated_by?: string | null
+          validation_method?: string | null
+          validation_notes?: string | null
+          validation_result?: string | null
+        }
+        Update: {
+          confidence_score?: number | null
+          created_at?: string | null
+          crm?: string
+          id?: string
+          prescription_id?: string | null
+          uf?: string
+          validated_by?: string | null
+          validation_method?: string | null
+          validation_notes?: string | null
+          validation_result?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_validation_logs_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "digital_prescriptions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_validation_logs_validated_by_fkey"
+            columns: ["validated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       digital_prescriptions: {
         Row: {
           approval_notes: string | null
@@ -2249,6 +2303,68 @@ export type Database = {
           },
         ]
       }
+      verified_doctors: {
+        Row: {
+          created_at: string | null
+          crm: string
+          full_name: string
+          id: string
+          last_prescription_date: string | null
+          notes: string | null
+          specialties: string[] | null
+          status: string | null
+          total_prescriptions: number | null
+          trust_score: number | null
+          uf: string
+          updated_at: string | null
+          verification_source: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          crm: string
+          full_name: string
+          id?: string
+          last_prescription_date?: string | null
+          notes?: string | null
+          specialties?: string[] | null
+          status?: string | null
+          total_prescriptions?: number | null
+          trust_score?: number | null
+          uf: string
+          updated_at?: string | null
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          crm?: string
+          full_name?: string
+          id?: string
+          last_prescription_date?: string | null
+          notes?: string | null
+          specialties?: string[] | null
+          status?: string | null
+          total_prescriptions?: number | null
+          trust_score?: number | null
+          uf?: string
+          updated_at?: string | null
+          verification_source?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verified_doctors_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallet_transactions: {
         Row: {
           amount: number
@@ -2366,9 +2482,23 @@ export type Database = {
         }
         Returns: number
       }
+      check_verified_doctor: {
+        Args: { p_crm: string; p_uf: string }
+        Returns: {
+          doctor_name: string
+          is_verified: boolean
+          specialties: string[]
+          status: string
+          trust_score: number
+        }[]
+      }
       generate_freight_number: { Args: never; Returns: string }
       increment_coupon_usage: {
         Args: { coupon_id: string }
+        Returns: undefined
+      }
+      increment_doctor_trust: {
+        Args: { p_crm: string; p_uf: string }
         Returns: undefined
       }
     }
@@ -2444,7 +2574,12 @@ export type Database = {
         | "vip"
         | "pregnant"
         | "luggage"
-      user_role: "admin" | "city_manager" | "user" | "service_provider"
+      user_role:
+        | "admin"
+        | "city_manager"
+        | "user"
+        | "service_provider"
+        | "pharmacist"
       vehicle_type:
         | "car"
         | "motorcycle"
@@ -2661,7 +2796,13 @@ export const Constants = {
         "pregnant",
         "luggage",
       ],
-      user_role: ["admin", "city_manager", "user", "service_provider"],
+      user_role: [
+        "admin",
+        "city_manager",
+        "user",
+        "service_provider",
+        "pharmacist",
+      ],
       vehicle_type: [
         "car",
         "motorcycle",
