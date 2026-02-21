@@ -535,9 +535,9 @@ export const payoutAccountService = {
 
     // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
     const sb: any = supabase;
-    // @ts-expect-error - Suprimir erro TS2589 (Type instantiation excessively deep)
-    const result = await sb
-      .from("payout_accounts")
+    const table = sb.from("payout_accounts");
+    
+    const result = await table
       .insert(payload)
       .select()
       .single();
@@ -604,9 +604,9 @@ export const payoutService = {
 
     // Usar cliente 'any' para evitar erro de instanciação profunda de tipos (TS2589)
     const sb: any = supabase;
-    // @ts-expect-error - Suprimir erro TS2589 (Type instantiation excessively deep)
-    const result = await sb
-      .from("payouts")
+    const table = sb.from("payouts");
+    
+    const result = await table
       .insert(payload)
       .select()
       .single();
