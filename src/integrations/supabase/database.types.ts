@@ -3513,6 +3513,42 @@ export type Database = {
           },
         ]
       }
+      vehicle_brands: {
+        Row: {
+          country: string | null
+          created_at: string | null
+          fipe_code: string | null
+          id: string
+          is_active: boolean | null
+          logo_url: string | null
+          name: string
+          slug: string
+          vehicle_type: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string | null
+          fipe_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name: string
+          slug: string
+          vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Update: {
+          country?: string | null
+          created_at?: string | null
+          fipe_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          vehicle_type?: Database["public"]["Enums"]["vehicle_type"]
+        }
+        Relationships: []
+      }
       vehicle_comparisons: {
         Row: {
           created_at: string | null
@@ -3541,6 +3577,330 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_favorites: {
+        Row: {
+          created_at: string | null
+          id: string
+          listing_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          listing_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          listing_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_favorites_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_history: {
+        Row: {
+          cost: number | null
+          created_at: string | null
+          description: string
+          documents: string[] | null
+          event_date: string
+          event_type: string
+          id: string
+          is_verified: boolean | null
+          listing_id: string | null
+          mileage_at_event: number | null
+        }
+        Insert: {
+          cost?: number | null
+          created_at?: string | null
+          description: string
+          documents?: string[] | null
+          event_date: string
+          event_type: string
+          id?: string
+          is_verified?: boolean | null
+          listing_id?: string | null
+          mileage_at_event?: number | null
+        }
+        Update: {
+          cost?: number | null
+          created_at?: string | null
+          description?: string
+          documents?: string[] | null
+          event_date?: string
+          event_type?: string
+          id?: string
+          is_verified?: boolean | null
+          listing_id?: string | null
+          mileage_at_event?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_history_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_inspections: {
+        Row: {
+          bodywork_rating: number | null
+          created_at: string | null
+          documentation_rating: number | null
+          id: string
+          inspection_date: string | null
+          inspector_id: string | null
+          inspector_notes: string | null
+          interior_rating: number | null
+          is_approved: boolean | null
+          listing_id: string | null
+          mechanical_rating: number | null
+          overall_rating: number | null
+          pdf_url: string | null
+          photos: string[] | null
+        }
+        Insert: {
+          bodywork_rating?: number | null
+          created_at?: string | null
+          documentation_rating?: number | null
+          id?: string
+          inspection_date?: string | null
+          inspector_id?: string | null
+          inspector_notes?: string | null
+          interior_rating?: number | null
+          is_approved?: boolean | null
+          listing_id?: string | null
+          mechanical_rating?: number | null
+          overall_rating?: number | null
+          pdf_url?: string | null
+          photos?: string[] | null
+        }
+        Update: {
+          bodywork_rating?: number | null
+          created_at?: string | null
+          documentation_rating?: number | null
+          id?: string
+          inspection_date?: string | null
+          inspector_id?: string | null
+          inspector_notes?: string | null
+          interior_rating?: number | null
+          is_approved?: boolean | null
+          listing_id?: string | null
+          mechanical_rating?: number | null
+          overall_rating?: number | null
+          pdf_url?: string | null
+          photos?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_inspections_inspector_id_fkey"
+            columns: ["inspector_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_inspections_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_listings: {
+        Row: {
+          accepts_trade_in: boolean | null
+          brand_id: string | null
+          city: string | null
+          color: string | null
+          created_at: string | null
+          daily_rent_price: number | null
+          description: string | null
+          doors: number | null
+          features: string[] | null
+          fuel_type: string | null
+          id: string
+          images: string[] | null
+          is_negotiable: boolean | null
+          license_plate: string | null
+          listing_type: string
+          mileage: number
+          model_id: string | null
+          monthly_rent_price: number | null
+          owner_id: string | null
+          plate_end: number | null
+          sale_price: number | null
+          state: string | null
+          status: string | null
+          transmission: string | null
+          updated_at: string | null
+          version_id: string | null
+          video_url: string | null
+          views_count: number | null
+          vin_code: string | null
+          year_manufacture: number
+          year_model: number
+          zip_code: string | null
+        }
+        Insert: {
+          accepts_trade_in?: boolean | null
+          brand_id?: string | null
+          city?: string | null
+          color?: string | null
+          created_at?: string | null
+          daily_rent_price?: number | null
+          description?: string | null
+          doors?: number | null
+          features?: string[] | null
+          fuel_type?: string | null
+          id?: string
+          images?: string[] | null
+          is_negotiable?: boolean | null
+          license_plate?: string | null
+          listing_type: string
+          mileage: number
+          model_id?: string | null
+          monthly_rent_price?: number | null
+          owner_id?: string | null
+          plate_end?: number | null
+          sale_price?: number | null
+          state?: string | null
+          status?: string | null
+          transmission?: string | null
+          updated_at?: string | null
+          version_id?: string | null
+          video_url?: string | null
+          views_count?: number | null
+          vin_code?: string | null
+          year_manufacture: number
+          year_model: number
+          zip_code?: string | null
+        }
+        Update: {
+          accepts_trade_in?: boolean | null
+          brand_id?: string | null
+          city?: string | null
+          color?: string | null
+          created_at?: string | null
+          daily_rent_price?: number | null
+          description?: string | null
+          doors?: number | null
+          features?: string[] | null
+          fuel_type?: string | null
+          id?: string
+          images?: string[] | null
+          is_negotiable?: boolean | null
+          license_plate?: string | null
+          listing_type?: string
+          mileage?: number
+          model_id?: string | null
+          monthly_rent_price?: number | null
+          owner_id?: string | null
+          plate_end?: number | null
+          sale_price?: number | null
+          state?: string | null
+          status?: string | null
+          transmission?: string | null
+          updated_at?: string | null
+          version_id?: string | null
+          video_url?: string | null
+          views_count?: number | null
+          vin_code?: string | null
+          year_manufacture?: number
+          year_model?: number
+          zip_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_listings_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_listings_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_listings_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vehicle_listings_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_models: {
+        Row: {
+          brand_id: string | null
+          category: string | null
+          created_at: string | null
+          fipe_code: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          slug: string
+        }
+        Insert: {
+          brand_id?: string | null
+          category?: string | null
+          created_at?: string | null
+          fipe_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          slug: string
+        }
+        Update: {
+          brand_id?: string | null
+          category?: string | null
+          created_at?: string | null
+          fipe_code?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_models_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_brands"
             referencedColumns: ["id"]
           },
         ]
@@ -3823,6 +4183,59 @@ export type Database = {
             columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicle_versions: {
+        Row: {
+          created_at: string | null
+          engine: string | null
+          fipe_code: string | null
+          fuel_type: string | null
+          horsepower: number | null
+          id: string
+          is_active: boolean | null
+          model_id: string | null
+          name: string
+          transmission: string | null
+          year_end: number | null
+          year_start: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          engine?: string | null
+          fipe_code?: string | null
+          fuel_type?: string | null
+          horsepower?: number | null
+          id?: string
+          is_active?: boolean | null
+          model_id?: string | null
+          name: string
+          transmission?: string | null
+          year_end?: number | null
+          year_start?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          engine?: string | null
+          fipe_code?: string | null
+          fuel_type?: string | null
+          horsepower?: number | null
+          id?: string
+          is_active?: boolean | null
+          model_id?: string | null
+          name?: string
+          transmission?: string | null
+          year_end?: number | null
+          year_start?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_versions_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "vehicle_models"
             referencedColumns: ["id"]
           },
         ]
