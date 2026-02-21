@@ -314,6 +314,59 @@ export type Database = {
           },
         ]
       }
+      freight_items: {
+        Row: {
+          created_at: string | null
+          depth_cm: number | null
+          description: string | null
+          freight_id: string
+          height_cm: number | null
+          id: string
+          is_fragile: boolean | null
+          item_name: string
+          quantity: number | null
+          volume_m3: number | null
+          weight_kg: number | null
+          width_cm: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          depth_cm?: number | null
+          description?: string | null
+          freight_id: string
+          height_cm?: number | null
+          id?: string
+          is_fragile?: boolean | null
+          item_name: string
+          quantity?: number | null
+          volume_m3?: number | null
+          weight_kg?: number | null
+          width_cm?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          depth_cm?: number | null
+          description?: string | null
+          freight_id?: string
+          height_cm?: number | null
+          id?: string
+          is_fragile?: boolean | null
+          item_name?: string
+          quantity?: number | null
+          volume_m3?: number | null
+          weight_kg?: number | null
+          width_cm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "freight_items_freight_id_fkey"
+            columns: ["freight_id"]
+            isOneToOne: false
+            referencedRelation: "freight_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       freight_requests: {
         Row: {
           accepted_at: string | null
@@ -1725,6 +1778,7 @@ export type Database = {
           currency: string | null
           description: string | null
           fee: number | null
+          freight_id: string | null
           gateway: string | null
           gateway_transaction_id: string | null
           id: string
@@ -1745,6 +1799,7 @@ export type Database = {
           currency?: string | null
           description?: string | null
           fee?: number | null
+          freight_id?: string | null
           gateway?: string | null
           gateway_transaction_id?: string | null
           id?: string
@@ -1765,6 +1820,7 @@ export type Database = {
           currency?: string | null
           description?: string | null
           fee?: number | null
+          freight_id?: string | null
           gateway?: string | null
           gateway_transaction_id?: string | null
           id?: string
@@ -1783,6 +1839,13 @@ export type Database = {
             columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_freight_id_fkey"
+            columns: ["freight_id"]
+            isOneToOne: false
+            referencedRelation: "freight_requests"
             referencedColumns: ["id"]
           },
           {
@@ -2089,7 +2152,15 @@ export type Database = {
         | "pregnant"
         | "luggage"
       user_role: "admin" | "city_manager" | "user" | "service_provider"
-      vehicle_type: "car" | "motorcycle" | "bicycle" | "scooter"
+      vehicle_type:
+        | "car"
+        | "motorcycle"
+        | "bicycle"
+        | "scooter"
+        | "van"
+        | "small_truck"
+        | "truck"
+        | "truck_crane"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2274,7 +2345,16 @@ export const Constants = {
         "luggage",
       ],
       user_role: ["admin", "city_manager", "user", "service_provider"],
-      vehicle_type: ["car", "motorcycle", "bicycle", "scooter"],
+      vehicle_type: [
+        "car",
+        "motorcycle",
+        "bicycle",
+        "scooter",
+        "van",
+        "small_truck",
+        "truck",
+        "truck_crane",
+      ],
     },
   },
 } as const
