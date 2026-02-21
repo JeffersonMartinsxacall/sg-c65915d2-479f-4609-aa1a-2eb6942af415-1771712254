@@ -191,7 +191,7 @@ export default function RestaurantDashboard() {
 
     try {
       const ordersData = await foodService.getRestaurantOrders(restaurant.id) as any;
-      const rawOrders: any[] = (Array.isArray(ordersData) ? ordersData : []) as any[];
+      const rawOrders = (Array.isArray(ordersData) ? ordersData : []);
       
       const typedOrders: FoodOrder[] = [];
       for (const order of rawOrders) {
@@ -222,8 +222,7 @@ export default function RestaurantDashboard() {
 
     try {
       const itemsData: any = await foodService.getMenuItems(restaurant.id);
-      // Garantir que todos os campos obrigatórios estejam presentes
-      const rawItems: any[] = (Array.isArray(itemsData) ? itemsData : []) as any[];
+      const rawItems = (Array.isArray(itemsData) ? itemsData : []);
       
       const typedItems: MenuItem[] = [];
       for (const item of rawItems) {
